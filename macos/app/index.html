@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f1f6f3">
+<title>研思 · 论文思路管理</title>
+<style>
+:root{--bg:#f1f6f3;--side:#f9fcfa;--ink:#182b23;--muted:#4b6256;--line:#e0eae4;--brand:#21664e;--tint:#e1f0e7;--white:#fff;--radius:19px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.5;cursor:wait}a{color:var(--brand)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #308965;outline-offset:3px}::selection{background:#cde9d9}input,textarea{caret-color:var(--brand)}[hidden]{display:none!important}svg{width:18px;height:18px;flex:none;vertical-align:middle}h1,h2,h3,p{margin:0}h1,h2,h3{text-wrap:balance}button{transition:background .16s,box-shadow .16s,transform .16s}button:active{transform:translateY(1px)}
+.shell{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}.sidebar{background:var(--side);border-right:1px solid var(--line);padding:30px 16px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100dvh}.brand{display:flex;align-items:center;gap:11px;margin:0 7px 42px}.logo{height:40px;width:40px;border-radius:13px;background:var(--brand);color:white;display:grid;place-items:center;box-shadow:0 5px 12px #152e2426}.logo svg{width:23px;height:23px}.brand b{font-size:19px;letter-spacing:.05em;display:block}.brand small{font-size:11px;color:var(--muted);display:block;margin-top:2px}.nav-label{margin:0 11px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em}.nav{display:flex;flex-direction:column;gap:5px}.nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border-radius:10px;font-size:13px;color:var(--muted);min-height:43px}.nav button:hover{background:#edf5ef}.nav button.active{background:var(--tint);color:#175740;font-weight:700}.nav-count{margin-left:auto;font-size:12px}.side-bottom{border-top:1px solid var(--line);padding:16px 7px 0;margin-top:auto;display:flex;align-items:center;gap:9px}.side-bottom>span:first-child{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#e4efe8;color:#355d4a}.side-bottom b,.side-bottom small{display:block;font-size:11px}.side-bottom small{margin-top:3px;color:var(--muted)}
+.main{min-width:0}.topbar{height:70px;border-bottom:1px solid var(--line);background:#f9fcfa;display:flex;align-items:center;justify-content:space-between;padding:0 36px;gap:18px}.crumb{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);white-space:nowrap}.crumb b{color:var(--ink)}.crumb svg{width:14px}.search{display:flex;align-items:center;gap:8px;width:242px;background:#e9f0eb;border-radius:10px;color:var(--muted);padding:0 11px;height:36px}.search input{background:none;border:0;width:100%;min-width:0;font-size:13px;outline:none}.search:focus-within{outline:2px solid #308965}.search input:focus-visible{outline:none}.search input::placeholder{color:var(--muted)}.key{padding:2px 5px;background:#f9fcfa;border:1px solid #dbe7de;border-radius:5px;white-space:nowrap;font-size:10px}
+.content{max-width:1390px;margin:auto;padding:37px 36px 42px}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:27px}.heading h1{font-size:39px;letter-spacing:-.04em;line-height:1.19}.heading p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:13px;font-weight:650;padding:9px 13px;min-height:38px;border-radius:10px;background:white;border:1px solid #dce7df}.btn:hover{background:#eff7f1}.btn.primary{background:var(--brand);color:#fff;border-color:transparent;box-shadow:0 4px 9px #152e2420}.btn.primary:hover{background:#17573f}.btn.danger{color:#a32843}.btn svg{width:16px;height:16px}.iconbtn{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--muted);flex:none}.iconbtn:hover{background:#e5f1e9}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.seg{background:#e4eee7;display:inline-flex;padding:3px;border-radius:10px;gap:2px;max-width:100%}.seg button{border-radius:8px;color:var(--muted);font-size:12px;font-weight:600;padding:7px 13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.seg button[aria-pressed=true]{background:white;color:#244237;box-shadow:0 1px 3px #29264421}.seg button:hover:not([aria-pressed=true]){background:#eef6f0}.seg svg{width:15px;height:15px}.sort{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px}.sort select{border:0;background:transparent;cursor:pointer}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.tile{position:relative;display:flex;flex-direction:column;min-height:235px;padding:19px;text-align:left;border-radius:var(--radius);border:1px solid var(--edge,#dee9e1);background:var(--surface,#fff);overflow:hidden;min-width:0}.tile:hover{box-shadow:0 9px 21px #25244712;transform:translateY(-2px)}.tile:active{transform:translateY(0)}.tile.lavender{--surface:#daeee0;--edge:#cce6d4;--tile-ink:#245941;--icon:#c3e3ce;--soft:#f0f9f2}.tile.mint{--surface:#e6f2eb;--edge:#d7e9de;--tile-ink:#286450;--icon:#cfe7d9}.tile.peach{--surface:#f3f2e5;--edge:#eae8d5;--tile-ink:#62613a;--icon:#eae8ce}.tile.blue{--surface:#e5f0ee;--edge:#d7e9e5;--tile-ink:#305d56;--icon:#cfe4de}.tile.white{--surface:#fff;--edge:#dce7e1;--tile-ink:#426255;--icon:#e5f0e9}.tile-head{display:flex;align-items:center;justify-content:space-between;gap:9px}.tile-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:var(--icon);color:var(--tile-ink)}.status{display:inline-flex;align-items:center;gap:5px;background:#ffffffa8;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:650;color:var(--tile-ink);white-space:nowrap}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.tile h2{font-size:19px;line-height:1.42;letter-spacing:-.02em;margin-top:17px;max-width:100%;overflow-wrap:anywhere}.tile p{font-size:12px;line-height:1.65;color:var(--tile-ink);margin-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.tile-meta{display:flex;align-items:center;gap:12px;color:var(--tile-ink);font-size:11px;margin-top:auto;padding-top:16px}.tile-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.tile-meta svg{width:13px;height:13px}.tile-meta .arrow{margin-left:auto;width:17px;height:17px}.tile.featured{grid-column:span 2;min-height:258px;padding:22px 23px;isolation:isolate}.featured .tile-head,.featured h2,.featured p{width:53%}.featured .tile-head{justify-content:flex-start;flex-wrap:wrap}.featured h2{font-size:26px;margin-top:16px;text-wrap:initial}.featured .tile-meta .arrow{margin-right:1px}.tile-new{align-items:center;justify-content:center;text-align:center;border:1.5px dashed #b8d0c0;background:#f7fbf8;color:#3a5d4b;gap:10px}.tile-new:hover{background:#eaf5ee}.tile-new .tile-icon{background:#e0efe6;color:var(--brand)}.tile-new b{font-size:15px}.tile-new small{font-size:12px;color:var(--muted)}
+.mini-map{position:absolute;top:19px;right:17px;width:43%;height:175px;z-index:-1;border-radius:14px;background-color:#edf8f0;background-image:radial-gradient(#b9d8c6 .8px,transparent .8px);background-size:11px 11px;color:#285541}.mini-map svg{position:absolute;inset:0;width:100%;height:100%}.mini-map span{position:absolute;border-radius:6px;padding:5px 7px;background:#fff;white-space:nowrap;font-size:10px;font-weight:700;transform:translateY(-50%);box-shadow:0 2px 4px #4f3a8822}.mini-map .root{left:6%;top:50%;background:#28694f;color:white}.mini-map .branch{left:55%}.mini-map .m1{top:23%}.mini-map .m2{top:50%}.mini-map .m3{top:77%}.mini-map i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#65a685}
+.workhead{align-items:center}.workhead h1{font-size:30px;overflow-wrap:anywhere}.workhead .actions{display:flex;gap:8px;flex-wrap:wrap}.back{color:var(--brand);font-weight:650;font-size:13px;padding:0 0 12px;display:inline-flex;align-items:center;gap:4px}.back svg{width:15px}.sheet{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:23px;min-width:0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.section-title h2{font-size:19px}.section-title p,.hint{color:var(--muted);font-size:13px;line-height:1.65;margin-top:5px}.origin{line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:24px;max-width:75ch;font-size:15px}.groups{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 17px}.chip{font-size:12px;border-radius:8px;padding:6px 10px;background:#edf4ef;color:#365747}.chip[aria-pressed=true]{background:var(--tint);color:#175740;font-weight:700}.list{display:grid;gap:0}.file{display:flex;align-items:flex-start;padding:13px 0;gap:9px;border-bottom:1px solid var(--line);min-width:0}.file:last-child{border:0}.file-open{display:flex;flex:1;text-align:left;align-items:flex-start;gap:11px;min-width:0;padding:0}.file-open:hover strong{color:var(--brand)}.filetype{height:37px;width:37px;display:grid;place-items:center;background:#e5f2e9;color:var(--brand);border-radius:9px}.file-info{min-width:0}.file strong{display:block;font-size:13px;overflow-wrap:anywhere}.file small,.file-note{display:block;color:var(--muted);margin-top:4px;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.file-note{line-height:1.5}.file-action{display:flex;flex-wrap:wrap;justify-content:flex-end}.empty{grid-column:1/-1;padding:32px 12px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}.bar-actions{display:flex;gap:8px;flex-wrap:wrap}.map-scroll{overflow:auto;margin-top:12px;border-radius:14px;background:#f4f9f5;background-image:radial-gradient(#cbded1 1px,transparent 1px);background-size:15px 15px}.map{position:relative;display:grid;grid-template-columns:160px 166px minmax(235px,1fr);gap:48px;align-items:center;padding:25px 30px;min-width:715px;isolation:isolate}.map>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.map-root{grid-column:1;grid-row:1/span var(--rows);background:#21664e;color:white;border-radius:12px;padding:15px;font-size:14px;font-weight:750;overflow-wrap:anywhere}.map-group{grid-column:2;text-align:left;justify-self:start;background:#e2f2e7;border:1px solid #c9e4d3;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;overflow-wrap:anywhere;max-width:100%}.map-leaves{grid-column:3;display:grid;gap:6px}.map-leaf{display:block;text-align:left;border:1px solid #d5e6db;background:white;border-radius:8px;padding:7px 9px;font-size:12px;overflow-wrap:anywhere}.map-leaf:hover,.map-group:hover{background:#e9f7ee}.map-leaf svg{width:13px;height:13px;margin-right:4px;color:var(--brand)}.storage-row{padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:13px}.storage-row:last-child{border:0}.storage-row h3{font-size:14px}.storage-path{overflow-wrap:anywhere}.storage-path code{font:inherit;user-select:all}.storage-row>div:first-child{min-width:0}.storage-row>.bar-actions{flex:none}@media(max-width:650px){.storage-row{align-items:flex-start;flex-wrap:wrap}}.storage-title{font-size:19px;margin-bottom:4px}.sheet+.sheet{margin-top:16px}
+dialog{width:min(500px,calc(100vw - 30px));padding:23px;border:1px solid #dce7e0;border-radius:19px;color:var(--ink);box-shadow:0 25px 70px #211a4840;max-height:calc(100dvh - 35px);overflow:auto}dialog::backdrop{background:#25204462;backdrop-filter:blur(3px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.dialog-head h2{font-size:21px}.form-fields{display:grid;gap:13px}.form-fields label{display:grid;gap:6px;font-size:13px;font-weight:650}.form-fields input,.form-fields textarea,.form-fields select{width:100%;background:#f3f8f4;border:1px solid #d9e6dd;border-radius:8px;padding:9px 10px;font-size:14px}.form-fields textarea{resize:vertical;min-height:94px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.toast{position:fixed;z-index:5;bottom:20px;left:50%;transform:translateX(-50%);border-radius:12px;background:#1e382b;color:white;max-width:calc(100% - 24px);padding:11px 17px;font-size:13px;box-shadow:0 6px 20px #29233e30}.version{margin-top:19px;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px}.version svg{width:14px;height:14px}
+@media(max-width:1120px){.shell{grid-template-columns:190px minmax(0,1fr)}.topbar,.content{padding-left:24px;padding-right:24px}.tile{padding:15px}.tile-meta{gap:7px}.mini-map{right:11px}.mini-map span{font-size:9px;padding:4px 5px}}
+@media(max-width:920px){.shell{grid-template-columns:65px minmax(0,1fr)}.sidebar{padding-left:9px;padding-right:9px}.brand{margin-left:3px}.brand-copy,.nav-label,.nav button span,.side-bottom div{display:none}.nav button{justify-content:center}.side-bottom{justify-content:center;padding-left:0;padding-right:0}}
+@media(max-width:740px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.featured{min-height:236px}.topbar{padding-inline:17px}.content{padding-inline:17px}.heading h1{font-size:32px}.workhead h1{font-size:25px}}
+@media(max-width:480px){.shell{display:flex;flex-direction:column}.sidebar{height:auto;position:sticky;top:0;z-index:3;flex-direction:row;align-items:center;justify-content:space-between;padding:9px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0;gap:7px}.brand b{font-size:16px}.brand-copy{display:block}.brand small,.side-bottom{display:none}.logo{width:33px;height:33px;border-radius:10px}.logo svg{width:18px}.nav{flex-direction:row;gap:3px}.nav button{min-height:34px;padding:7px 9px}.nav button svg{width:16px}.topbar{height:50px;padding-inline:14px}.search{width:155px;height:32px}.key,.crumb>span,.crumb>i{display:none}.content{padding:23px 14px 28px}.heading{align-items:flex-start;margin-bottom:18px}.heading h1{font-size:28px}.heading p{font-size:12px}.heading .primary{margin-top:1px}.toolbar{align-items:center;margin-bottom:12px;gap:5px}.seg button{font-size:11px;padding:6px}.sort{font-size:11px;gap:2px}.sort svg{width:13px}.wall{gap:9px}.tile{min-height:209px;border-radius:15px;padding:11px}.tile h2{font-size:15px;margin-top:12px}.tile p{font-size:11px}.tile-meta{font-size:10px;gap:5px;flex-wrap:wrap}.tile-meta svg{width:12px}.tile-icon{width:32px;height:32px;border-radius:9px}.status{font-size:9px;padding:4px}.tile.featured{min-height:220px;padding:14px}.featured h2{font-size:20px}.mini-map{top:16px;height:142px}.mini-map .root{left:3%}.mini-map .branch{left:49%}.mini-map span{font-size:8px;padding:4px}.mini-map i{display:none}.workhead{flex-direction:column}.sheet{padding:15px}.iconbtn{width:30px;height:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+.library-layout{display:grid;grid-template-columns:minmax(195px,255px) minmax(0,1fr);gap:16px;align-items:start}.library-layout .sheet{margin-top:0}.library-index{padding:15px}.library-index h2{font-size:13px;color:var(--muted);margin:0 6px 11px}.collection{width:100%;display:flex;align-items:center;gap:9px;padding:9px 7px;border-radius:9px;text-align:left;font-size:13px;min-height:42px}.collection span{flex:1;overflow-wrap:anywhere}.collection svg{color:var(--brand);width:16px}.collection b{font-size:11px;color:var(--muted)}.collection:hover,.collection[aria-pressed=true]{background:var(--tint)}.collection[aria-pressed=true]{color:var(--brand);font-weight:700}
+.map{grid-template-columns:150px 205px minmax(260px,1fr);gap:26px 32px;min-width:740px}.map-branch{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:5px;background:#e2f2e7;border:1px solid #c9e4d3;border-radius:10px;min-width:0}.map-group{border:0;padding:5px 6px;font-size:12px}.map-actions{display:flex;gap:1px;flex:none;align-items:center}.map-actions .iconbtn{width:25px;height:29px;color:var(--brand);border-radius:6px}.map-actions .iconbtn svg{width:14px;height:14px}.map-actions .iconbtn[data-action^=delete]:hover{color:#a32843;background:#f9e9ed}.map-leaf{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 5px 2px 0;cursor:grab}.map-open{min-width:0;text-align:left;padding:6px 8px;overflow-wrap:anywhere;flex:1}.map-open:hover{color:var(--brand)}.drop-target{outline:2px solid var(--brand);outline-offset:2px;background:#cde9d9}.dragging{opacity:.55}.btn.destructive{background:#a32843;box-shadow:none}.btn.destructive:hover{background:#8a1d36}.workhead [data-action=delete-idea]:hover{color:#a32843;background:#f9e9ed}
+@media(max-width:690px){.library-layout{grid-template-columns:minmax(0,1fr)}.library-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.library-index h2{grid-column:1/-1;margin-bottom:3px}}
+ .reference-workspace{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(225px,1fr);gap:18px;align-items:start}.reference-map,.reference-list{min-width:0}.reference-map h3,.reference-list h3{font-size:15px;margin-bottom:9px}.reference-map .hint{margin-top:0}.reference-list{border-left:1px solid var(--line);padding-left:16px}.reference-list .groups{gap:5px;margin:0 0 5px}.reference-list .file{flex-wrap:wrap}.reference-list .file-open{flex-basis:100%}.reference-list .file-action{margin-left:auto}.reference-workspace .map{grid-template-columns:minmax(90px,.78fr) minmax(145px,1.12fr) minmax(135px,1.25fr);gap:22px 16px;padding:18px 14px;min-width:430px}.reference-workspace .map-group{min-width:0}.map-group[aria-pressed=true]{background:#cde9d9;outline:1px solid #85ab95}
+@media(max-width:780px){.reference-workspace{grid-template-columns:minmax(0,1fr);gap:22px}.reference-list{padding:15px 0 0;border-left:0;border-top:1px solid var(--line)}.reference-list .file{flex-wrap:nowrap}.reference-list .file-open{flex-basis:auto}}
+.paper-frame{display:block;width:100%;height:calc(100dvh - 70px);border:0;background:var(--bg)}.main:has(.paper-frame:not([hidden])) .topbar .search{display:none}@media(max-width:480px){.paper-frame{height:calc(100dvh - 103px)}}
+ .idea-notes{background:#fcfdfb}.idea-notes .section-title{margin-bottom:21px}.sticky-board{columns:220px 4;column-gap:16px}.sticky-note{--note:#fff2c9;--fold:#e8d496;--note-ink:#493c23;display:flex;flex-direction:column;position:relative;break-inside:avoid;margin:0 0 16px;border-radius:13px 4px 13px 13px;padding:15px 12px 8px 15px;background:var(--note);color:var(--note-ink);box-shadow:0 3px 9px #27352b12}.sticky-note::before{content:"";position:absolute;top:0;right:0;width:18px;height:18px;background:linear-gradient(225deg,#fcfdfb 49%,var(--fold) 50%);border-bottom-left-radius:4px}.sticky-note[data-tone="mint"]{--note:#e4f3e5;--fold:#c4dfca;--note-ink:#2d4934}.sticky-note[data-tone="peach"]{--note:#f9e8dc;--fold:#eacbbb;--note-ink:#563d34}.sticky-note[data-tone="blue"]{--note:#e6eff8;--fold:#c7dae9;--note-ink:#31495c}.sticky-note p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin:2px 5px 7px 0}.sticky-actions{display:flex;align-self:flex-end;gap:3px}.sticky-actions .iconbtn{width:30px;height:30px;color:inherit}.sticky-actions .iconbtn svg{width:15px;height:15px}.sticky-actions .iconbtn:hover{background:#ffffffa8}.sticky-actions [data-action=delete-note]:hover{color:#912640}.sticky-empty{max-width:280px;min-height:133px;display:flex;align-items:center;gap:12px;border:1px dashed #cbdacf;border-radius:13px;padding:18px;color:var(--muted);font-size:13px}.sticky-empty svg{color:var(--brand)}
+.startup-notice{padding:25px}.startup-notice .notice-body{font-size:15px;line-height:1.8;margin:12px 0 24px}.startup-notice .notice-body a{color:var(--brand);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.startup-notice .dialog-actions{margin-top:0}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo" data-icon="logo"></span><div class="brand-copy"><b>研思</b><small>论文思路管理</small></div></div>
+    <div class="nav-label">工作台</div>
+    <nav class="nav" aria-label="工作台">
+      <button data-go="wall" aria-label="思路陈列墙" title="思路陈列墙"><i data-icon="grid"></i><span>思路陈列墙</span><span class="nav-count" id="idea-count"></span></button>
+      <button data-go="library" aria-label="全部文献" title="全部文献"><i data-icon="book"></i><span>全部文献</span><span class="nav-count" id="ref-count"></span></button>
+      <button data-go="papers" aria-label="论文管理" title="论文管理"><i data-icon="file"></i><span>论文管理</span></button>
+      <button data-go="storage" aria-label="文件位置" title="文件位置"><i data-icon="folder"></i><span>文件位置</span></button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="crumb"><span>工作台</span><i data-icon="chevron"></i><b id="crumb">思路陈列墙</b></div>
+      <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="搜索思路或文献" placeholder="搜索思路或文献"><span class="key" aria-hidden="true">Ctrl K</span></label>
+    </header>
+    <div class="content" id="screen"></div>
+    <iframe class="paper-frame" id="paper-frame" title="论文管理" hidden></iframe>
+  </main>
+</div>
+<input type="file" id="upload" multiple hidden>
+<dialog id="startup-notice" class="startup-notice" aria-labelledby="startup-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="startup-title">欢迎使用研思 2.0</h2><button class="iconbtn" aria-label="关闭" data-icon="close"></button></div>
+    <p class="notice-body">本app免费为各位师友使用，可以通过（<a href="https://github.com/bruceykx/YanSi" id="github-download">https://github.com/bruceykx/YanSi</a>）下载最新版本。</p>
+    <div class="dialog-actions"><button class="btn primary" autofocus>开始使用</button></div>
+  </form>
+</dialog>
+<dialog id="dialog"><form id="form"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="iconbtn" data-action="close" aria-label="关闭" data-icon="close"></button></div><div class="form-fields" id="fields"></div><div class="dialog-actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary" id="submit">保存</button></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const paths = {
+  logo:'<path d="M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  book:'<path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 10h6"/>',
+  folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  device:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  chevron:'<path d="m9 6 6 6-6 6"/>', arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', back:'<path d="m14 5-7 7 7 7"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  sort:'<path d="M4 6h16M4 12h11M4 18h6"/>',
+  link:'<path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l8-8"/>',
+  file:'<path d="M6 2h8l5 5v15H6zM14 2v6h5M9 13h7m-7 4h7"/>',
+  network:'<rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 12h4m0-6v12m0-12h4m-4 12h4"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
+  leaf:'<path d="M20 4C10 3 4 7 5 13c1 7 15 7 15-9ZM4 20l10-10"/>',
+  wave:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+  bubble:'<path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5"/>',
+  spark:'<path d="M12 2c0 7 3 10 10 10-7 0-10 3-10 10 0-7-3-10-10-10 7 0 10-3 10-10z"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  edit:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>',
+  export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+  upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/>',
+  trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+  check:'<path d="m4 12 5 5 11-11"/>'
+};
+const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const statuses = ['构思中','进行中','已归档'];
+const themes = {lavender:'松石绿',mint:'薄荷绿',peach:'浅橄榄',blue:'青瓷绿',white:'白色'};
+const sections = {origin:'研究缘起',support:'支持材料',refs:'参考文献',notes:'灵感笔记'};
+const uid = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
+const encode = new TextEncoder();
+function examplePDF(title) {
+  const stream = 'BT /F1 20 Tf 55 740 Td ('+title+') Tj /F1 11 Tf 0 -32 Td (Demo file for the Research Ideas prototype.) Tj ET';
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+  let doc = '%PDF-1.4\n';
+  const offsets = objects.map((obj, i) => { const start = doc.length; doc += (i+1)+' 0 obj\n'+obj+'\nendobj\n'; return start; });
+  const xref = doc.length;
+  doc += 'xref\n0 6\n0000000000 65535 f \n'+offsets.map(off => String(off).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([doc],{type:'application/pdf'});
+}
+function sampleFile(section,name,note='',group='',csv='') {
+  const blob = csv ? new Blob([csv],{type:'text/csv;charset=utf-8'}) : examplePDF(name);
+  return {id:uid(),section,name:name+(csv?'.csv':'.pdf'),note,group,blob,added:Date.now()};
+}
+function initialData() {
+  const ref = (name,group,note) => sampleFile('refs',name,note,group);
+  const csv = name => sampleFile('support',name,'','','id,value\n1,12\n2,18\n3,16\n');
+  const report = name => sampleFile('support',name);
+  const idea = (id,title,origin,status,theme,symbol,groups,files) => ({id,title,origin,status,theme,symbol,groups,files,updated:Date.now()-id*3600000,demo:true});
+  return {ideas:[
+    idea(1,'城市绿地如何影响心理健康？','从社区尺度出发，探索绿地可达性与居民心理健康之间的关联。计划比较步行 10 分钟范围内的绿地覆盖，并考察社会交往是否在其中起到中介作用。','进行中','lavender','leaf',['理论框架','实证研究','测量方法'],[
+      csv('Green Space Accessibility'),report('Neighborhood Survey Overview'),
+      ref('Urban Green Space and Wellbeing','理论框架','梳理绿地通过压力恢复影响心理健康的理论路径。'),
+      ref('Social Contact in Public Space','理论框架','考虑把社会交往纳入中介分析。'),
+      ref('Neighborhood Parks and Stress','实证研究','关注居住自选择对结果的影响。'),
+      ref('Greenness and Mental Health','实证研究','比较不同缓冲区半径的估计结果。'),
+      ref('Walkable Access to Parks','测量方法','记录步行路网和公园入口的数据口径。'),
+      ref('Measuring Everyday Wellbeing','测量方法','对照主观幸福感与心理困扰量表。')]),
+    idea(2,'生成式 AI 与写作反馈','比较不同反馈形式对学生修订策略与写作质量的影响。','构思中','mint','spark',['教学设计','反馈研究'],[
+      csv('Writing Revision Scores'),ref('Formative Feedback','反馈研究','关注反馈的可操作性。'),ref('Writing Revision Strategies','教学设计','区分局部修订和结构性修订。'),ref('Feedback Timing','反馈研究','记录即时与延迟反馈的区别。')]),
+    idea(3,'睡眠节律与注意力变化','用日记法捕捉睡眠规律，观察日间注意力的个体内波动。','进行中','peach','wave',['日记法'],[
+      csv('Sleep Diary'),csv('Attention Tasks'),ref('Daily Attention','日记法','考虑任务时段。'),ref('Sleep Regularity','日记法'),ref('Within Person Designs','日记法'),ref('Sleep Diary Measures','日记法')]),
+    idea(4,'线上社群的参与动机','从访谈切入，理解成员由旁观转向主动参与的触发因素。','构思中','blue','bubble',['访谈'],[
+      csv('Interview Index'),ref('Online Participation','访谈','访谈时追问首次发言的经历。'),ref('Community Belonging','访谈')]),
+    idea(5,'开放数据的引用实践','梳理已发表论文如何引用开放数据，并归纳可复用的记录方式。','已归档','white','book',['数据引用'],[
+      report('Data Citation Coding Guide'),ref('Data Citation Practices','数据引用')])
+  ]};
+}
+let data = initialData();
+let db;
+let storageError;
+let savedFileIds=new Set();
+let queue = Promise.resolve();
+const attachmentKey=id=>'attachment:'+id;
+function readWorkspace() {
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('workspace');
+    const store=tx.objectStore('workspace');
+    const request=store.get('state');
+    let saved;
+    tx.onabort=()=>reject(tx.error || new Error('无法读取工作区。'));
+    tx.oncomplete=()=>{
+      if(saved?.ideas.some(idea=>idea.files.some(file=>!file.blob))) {
+        reject(new Error('工作区中有附件无法读取。'));
+      } else resolve(saved);
+    };
+    request.onsuccess=()=>{
+      saved=request.result;
+      if(saved?.attachmentFormat!==1) return;
+      for(const file of saved.ideas.flatMap(idea=>idea.files)) {
+        const content=store.get(attachmentKey(file.id));
+        content.onsuccess=()=>{
+          if(!(content.result instanceof ArrayBuffer)) return;
+          file.blob=new Blob([content.result],{type:file.mediaType || ''});
+          delete file.mediaType;
+        };
+      }
+    };
+  });
+}
+async function init() {
+  try {
+    db = await new Promise((resolve,reject) => {
+      const request = indexedDB.open('yansi-idea-wall',1);
+      request.onupgradeneeded = () => request.result.createObjectStore('workspace');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const saved=await readWorkspace();
+    if(saved) {
+      data=saved;
+      if(saved.attachmentFormat===1) savedFileIds=new Set(saved.ideas.flatMap(idea=>idea.files.map(file=>file.id)));
+    }
+  } catch(error) {
+    db?.close();
+    db=undefined;
+    storageError=error;
+    notify('无法打开工作区存储。请检查工作区目录后重新打开研思。');
+  }
+  render();
+}
+async function persist(next) {
+  const additions=[];
+  const ids=new Set();
+  const metadata={...next,attachmentFormat:1,ideas:[]};
+  for(const idea of next.ideas) {
+    const files=[];
+    for(const {blob,...file} of idea.files) {
+      ids.add(file.id);
+      files.push({...file,mediaType:blob.type});
+      if(!savedFileIds.has(file.id)) {
+        let bytes;
+        try { bytes=await blob.arrayBuffer(); }
+        catch { throw new Error('无法读取「'+file.name+'」的文件内容。'); }
+        additions.push([attachmentKey(file.id),bytes]);
+      }
+    }
+    metadata.ideas.push({...idea,files});
+  }
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('workspace','readwrite');
+    const store=tx.objectStore('workspace');
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error || new Error('文件写入被中断。'));
+    for(const [key,bytes] of additions) store.put(bytes,key);
+    for(const id of savedFileIds) if(!ids.has(id)) store.delete(attachmentKey(id));
+    store.put(metadata,'state');
+  });
+  savedFileIds=ids;
+}
+function change(update) {
+  const result=queue.then(async()=>{
+    if(storageError) throw new Error('工作区存储不可用，无法保存修改。');
+    const next=structuredClone(data);
+    update(next);
+    await persist(next);
+    data=next;
+    render();
+  });
+  queue=result.catch(()=>{});
+  return result;
+}
+function updateIdea(id, update) {
+  return change(state => {
+    const idea=state.ideas.find(item => item.id===id);
+    if (!idea) throw new Error('找不到该磁贴。');
+    update(idea);
+    idea.updated=Date.now();
+  });
+}
+let page='wall', current=null, tab='origin', groupFilter='', statusFilter='', order='recent';
+let pendingUpload, dialogTask, toastTimer, folderHandle, libraryId, draggedRef, workspacePath;
+const desktopBridge=globalThis.yansiBridge ?? globalThis.chrome?.webview;
+const paperRequests=new Map();
+let paperTicket=0;
+function yansiPaperNative(action,payload={}) {
+  return new Promise((resolve,reject)=>{
+    const ticket=++paperTicket;
+    paperRequests.set(ticket,{resolve,reject});
+    desktopBridge.postMessage('paper:'+JSON.stringify({...payload,action,ticket}));
+  });
+}
+if(desktopBridge) {
+  desktopBridge.addEventListener('message',event=>{
+    const message=event.data;
+    if(typeof message!=='string') return;
+    if(message.startsWith('paper-reply:')) {
+      const reply=JSON.parse(message.slice('paper-reply:'.length));
+      const pending=paperRequests.get(reply.ticket);
+      if(!pending) return;
+      paperRequests.delete(reply.ticket);
+      if(reply.error) pending.reject(new Error(reply.error));
+      else pending.resolve(reply.result);
+    } else if(message.startsWith('workspace-location:')) {
+      workspacePath=message.slice('workspace-location:'.length);
+      if(page==='storage') render();
+    } else if(message.startsWith('workspace-error:')) {
+      notify(message.slice('workspace-error:'.length));
+    }
+  });
+  desktopBridge.postMessage('workspace-location');
+}
+const search=$('search');
+const query=() => search.value.trim().toLowerCase();
+const fileMatches=(file,q) => [file.name,file.note,file.group].some(value => value.toLowerCase().includes(q));
+const button=(text,symbol,action,extra='',cls='') => '<button class="btn '+cls+'" data-action="'+action+'" '+extra+'>'+icon(symbol)+esc(text)+'</button>';
+const glyph=(text,symbol,action,extra='') => '<button class="iconbtn" data-action="'+action+'" '+extra+' aria-label="'+esc(text)+'" title="'+esc(text)+'">'+icon(symbol)+'</button>';
+const attr=(key,value) => 'data-'+key+'="'+esc(value)+'"';
+const segment=(items,selected,action,label) => '<div class="seg" role="group" aria-label="'+label+'">'+items.map(([key,text,symbol]) => '<button data-action="'+action+'" '+attr('value',key)+' aria-pressed="'+(key===selected)+'">'+(symbol?icon(symbol):'')+esc(text)+'</button>').join('')+'</div>';
+const empty=(line) => '<div class="empty">'+esc(line)+'</div>';
+function notify(message) {
+  $('toast').textContent=message;
+  $('toast').hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(() => { $('toast').hidden=true; },3800);
+}
+function render() {
+  const previous = document.activeElement;
+  const restore = $('screen').contains(previous);
+  mapObserver?.disconnect();
+  const idea=data.ideas.find(item => item.id===current);
+  if (page==='idea' && !idea) page='wall';
+  const names={wall:'思路陈列墙',idea:'磁贴详情',library:'全部文献',storage:'文件位置',papers:'论文管理'};
+  $('crumb').textContent=names[page];
+  draggedRef=undefined;
+  $('idea-count').textContent=data.ideas.length;
+  $('ref-count').textContent=data.ideas.flatMap(item => item.files.filter(file => file.section==='refs')).length;
+  document.querySelectorAll('[data-go]').forEach(el => {
+    const active=el.dataset.go===(page==='idea'?'wall':page);
+    el.classList.toggle('active',active);
+    if(active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+  });
+  const paperFrame=$('paper-frame');
+  paperFrame.hidden=page!=='papers';
+  $('screen').hidden=page==='papers';
+  if(page==='papers') {
+    if(!paperFrame.hasAttribute('src')) paperFrame.src='papers.html';
+    return;
+  }
+  $('screen').innerHTML=page==='idea'?renderIdea(idea):page==='storage'?renderStorage():page==='library'?renderLibrary():renderWall();
+  if (page==='idea' && tab==='refs') drawMap();
+  if (restore) {
+    const controls=$('screen').querySelectorAll(previous.tagName);
+    const next=Array.from(controls).find(control=>control.id===previous.id &&
+      Object.keys(previous.dataset).every(key=>control.dataset[key]===previous.dataset[key]));
+    next?.focus({preventScroll:true});
+  }
+}
+function miniMap(idea) {
+  const groups=idea.groups.slice(0,3);
+  if(!groups.length) return '';
+  const pos=groups.length===1?[50]:groups.length===2?[31,69]:[23,50,77];
+  return '<div class="mini-map" aria-hidden="true"><svg viewBox="0 0 250 100" preserveAspectRatio="none">'+pos.map(y => '<path d="M 69 50 C 104 50 104 '+y+' 145 '+y+'" fill="none" stroke="#82bba0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>').join('')+'</svg><span class="root">文献脉络</span>'+groups.map((group,i)=>'<span class="branch" style="top:'+pos[i]+'%"><i></i>'+esc(group.slice(0,7))+'</span>').join('')+'</div>';
+}
+function renderWall() {
+  const q=query();
+  const ideas=data.ideas.filter(idea => (!statusFilter || idea.status===statusFilter) && (!q || [idea.title,idea.origin].some(v => v.toLowerCase().includes(q)) || idea.files.some(file => fileMatches(file,q))));
+  ideas.sort((a,b) => order==='name'?a.title.localeCompare(b.title,'zh-CN'):b.updated-a.updated);
+  return '<div class="heading"><div><h1>思路陈列墙</h1><p>从一个研究问题出发，把材料和文献放进同一张磁贴。</p></div>'+button('新建思路','plus','new','','primary')+'</div>'+
+    '<div class="toolbar">'+segment([['','全部'],...statuses.map(status=>[status,status])],statusFilter,'filter','筛选思路状态')+
+    '<label class="sort">'+icon('sort')+'<select id="sort" aria-label="磁贴排序"><option value="recent" '+(order==='recent'?'selected':'')+'>最近更新</option><option value="name" '+(order==='name'?'selected':'')+'>按标题</option></select></label></div>'+
+    '<div class="wall">'+ideas.map(idea => {
+      const featured=idea.id===1 && !q && !statusFilter && idea===ideas[0] && idea.groups.length;
+      const materials=idea.files.filter(file => file.section!=='refs').length;
+      const refs=idea.files.length-materials;
+      return '<button class="tile '+idea.theme+(featured?' featured':'')+'" data-action="open-idea" '+attr('id',idea.id)+'><div class="tile-head"><span class="tile-icon">'+icon(idea.symbol)+'</span><span class="status">'+esc(idea.status)+'</span></div><h2>'+esc(idea.title)+'</h2><p>'+esc(idea.origin)+'</p>'+(featured?miniMap(idea):'')+
+      '<div class="tile-meta"><span>'+icon('folder')+materials+' 份材料</span><span>'+icon('book')+refs+' 篇文献</span><span class="arrow">'+icon('arrow')+'</span></div></button>';
+    }).join('')+(ideas.length===0 && (q || statusFilter)?empty('没有符合条件的磁贴。'):'')+
+    (!q&&!statusFilter?'<button class="tile tile-new" data-action="new"><span class="tile-icon">'+icon('plus')+'</span><b>添加思路</b><small>记录一个新的研究问题</small></button>':'')+'</div>';
+}
+function renderIdea(idea) {
+  const section=sections[tab];
+  const files=idea.files.filter(file => file.section===tab);
+  const tools=tab==='refs'?button('新建分类','folder','add-group'):'';
+  return '<button class="back" data-action="back">'+icon('back')+'思路陈列墙</button><div class="heading workhead"><div><h1>'+esc(idea.title)+'</h1><p>'+esc(idea.status)+'</p></div><div class="actions">'+
+    glyph('删除磁贴','trash','delete-idea')+button('编辑磁贴','edit','edit-idea')+button('导出 ZIP','export','zip',attr('id',idea.id),'primary')+'</div></div>'+
+    '<div class="toolbar">'+segment(Object.entries(sections),tab,'tab','磁贴内容')+'</div>'+
+    (tab==='notes'?renderNotes(idea):'<section class="sheet"><div class="section-title"><div><h2>'+section+'</h2><p>'+({origin:'记录研究问题、观察与动机。',support:'集中存放数据集、研究报告和其他支持文件。',refs:'添加文件、撰写备注，并按研究主题归类。'}[tab])+'</p></div><div class="bar-actions">'+tools+button(tab==='origin'?'添加附件':tab==='support'?'添加材料':'上传文献','upload','upload','','primary')+'</div></div>'+
+    (tab==='origin'?'<p class="origin">'+esc(idea.origin)+'</p>':'')+
+    (tab==='refs'?renderReferenceWorkspace(idea,files):
+      '<div class="list">'+(files.map(file=>renderFile(idea,file)).join('')||
+        empty(tab==='origin'?'暂无缘起附件。':'上传第一份数据集或研究报告。'))+'</div>')+'</section>');
+}
+const noteColors=['yellow','mint','peach','blue'];
+function renderNotes(idea) {
+  const notes=idea.notes ?? [];
+  return '<section class="sheet idea-notes" aria-labelledby="idea-notes-title"><div class="section-title">'+
+    '<h2 id="idea-notes-title">灵感笔记</h2>'+button('添加便利贴','plus','add-note','','primary')+'</div>'+
+    (notes.length?'<div class="sticky-board">'+notes.map(note=>'<article class="sticky-note" '+attr('tone',note.tone)+'>'+
+      '<p>'+esc(note.text)+'</p><div class="sticky-actions">'+glyph('编辑便利贴','edit','edit-note',attr('value',note.id))+
+      glyph('删除便利贴','trash','delete-note',attr('value',note.id))+'</div></article>').join('')+'</div>':
+      '<div class="sticky-empty">'+icon('file')+'暂无便利贴</div>')+'</section>';
+}
+function renderReferenceWorkspace(idea,files) {
+  const filtered=files.filter(file=>!groupFilter || file.group===groupFilter);
+  return '<div class="reference-workspace"><section class="reference-map" aria-labelledby="reference-map-title">'+
+    '<h3 id="reference-map-title">思维导图</h3>'+renderMap(idea,files)+'</section>'+
+    '<section class="reference-list" aria-labelledby="reference-list-title"><h3 id="reference-list-title">文献列表</h3>'+
+    renderGroups(idea,files)+'<div class="list">'+(filtered.map(file=>renderFile(idea,file)).join('')||
+      empty(groupFilter?'这个分类还没有文献。':'上传第一篇参考文献。'))+'</div></section></div>';
+}
+function renderGroups(idea, files) {
+  return '<div class="groups" role="group" aria-label="文献分类">'+[['','全部文献 '+files.length],...idea.groups.map(group=>[group,group+' '+files.filter(file=>file.group===group).length]),['未分类','未分类 '+files.filter(file=>file.group==='未分类').length]].map(([key,label])=>'<button class="chip" data-action="group-filter" '+attr('value',key)+' aria-pressed="'+(groupFilter===key)+'">'+esc(label)+'</button>').join('')+'</div>';
+}
+function renderFile(idea,file,library=false) {
+  const ids=attr('id',idea.id)+' '+attr('file',file.id);
+  const metadata=[file.section==='refs'?file.group:null,prettySize(file.blob.size),library?idea.title:null].filter(Boolean).join(' · ');
+  return '<article class="file"><button class="file-open" data-action="open-file" '+ids+' aria-label="打开 '+esc(file.name)+'"><span class="filetype">'+icon('file')+'</span><span class="file-info"><strong>'+esc(file.name)+'</strong><small>'+esc(metadata)+'</small>'+(file.note?'<span class="file-note">'+esc(file.note)+'</span>':'')+'</span></button><div class="file-action">'+
+  (file.section==='refs'?glyph('备注与分类','edit','edit-ref',ids):'')+glyph('下载文件','export','download-file',ids)+glyph('移除文件','trash','delete-file',ids)+'</div></article>';
+}
+
+function renderMap(idea,files) {
+  const labels=[...idea.groups,...(files.length?['未分类']:[])];
+  if(!labels.length) return empty('上传文献或新建分类，开始绘制文献导图。');
+  return '<p class="hint">拖动文献到分类可移动。也可以通过文献旁的编辑按钮修改分类和备注。</p><div class="map-scroll"><div class="map" style="--rows:'+labels.length+'"><svg aria-hidden="true"></svg><div class="map-root">'+esc(idea.title)+'</div>'+
+    labels.map((label,index) => {
+      const members=files.filter(file=>file.group===label);
+      const row='style="grid-row:'+(index+1)+'"';
+      const groupAttrs=attr('value',label);
+      const groupActions=label==='未分类'?'':glyph('重命名分类','edit','rename-group',groupAttrs)+glyph('删除分类','trash','delete-group',groupAttrs);
+      const upload=glyph('向此分类上传文献','plus','upload',attr('group',label));
+      return '<div class="map-branch" '+row+' '+attr('drop-group',label)+'><button class="map-group" data-action="map-group" '+groupAttrs+' aria-pressed="'+(groupFilter===label)+'">'+esc(label)+' · '+members.length+'</button><div class="map-actions">'+upload+groupActions+'</div></div><div class="map-leaves" '+row+'>'+
+        (members.map(file=>{
+          const ids=attr('id',idea.id)+' '+attr('file',file.id);
+          return '<div class="map-leaf" draggable="true" '+ids+'><button class="map-open" data-action="open-file" '+ids+'>'+icon('file')+esc(file.name)+'</button><div class="map-actions">'+glyph('编辑文献备注与分类','edit','edit-ref',ids)+glyph('删除文献','trash','delete-file',ids)+'</div></div>';
+        }).join('')||'<span class="hint">暂无文献</span>')+'</div>';
+    }).join('')+'</div></div>';
+}
+let mapObserver;
+function drawMap() {
+  mapObserver?.disconnect();
+  const map=document.querySelector('.map');
+  if (!map) return;
+  function connect() {
+    const bounds=map.getBoundingClientRect();
+    const svg=map.querySelector('svg');
+    svg.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
+    const point=(el,end) => {
+      const rect=el.getBoundingClientRect();
+      return [ (end?rect.right:rect.left)-bounds.left,rect.top+rect.height/2-bounds.top ];
+    };
+    const curve=([x,y],[x2,y2]) => '<path d="M'+x+' '+y+' C '+(x+22)+' '+y+' '+(x2-22)+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="#85ab95" stroke-width="1.6"/>';
+    const root=point(map.querySelector('.map-root'),true);
+    svg.innerHTML=Array.from(map.querySelectorAll('.map-branch'),branch=>curve(root,point(branch,false))+
+      Array.from(branch.nextElementSibling.querySelectorAll('.map-leaf'),leaf=>curve(point(branch,true),point(leaf,false))).join('')).join('');
+  }
+  connect();
+  if(globalThis.ResizeObserver) { mapObserver=new ResizeObserver(connect); mapObserver.observe(map); }
+}
+
+function renderLibrary() {
+  const q=query();
+  const collections=data.ideas.map(idea=>({idea,files:idea.files.filter(file=>file.section==='refs' &&
+    (!q || fileMatches(file,q) || idea.title.toLowerCase().includes(q)))}));
+  const visible=q?collections.filter(entry=>entry.files.length):collections;
+  const selected=visible.find(entry=>String(entry.idea.id)===String(libraryId)) ?? visible[0];
+  const count=visible.reduce((sum,entry)=>sum+entry.files.length,0);
+  const heading='<div class="heading"><div><h1>全部文献</h1><p>'+count+' 篇文献 · '+visible.length+' 张磁贴</p></div></div>';
+  if(!selected) return heading+'<section class="sheet">'+empty(q?'没有找到符合条件的文献。':'创建思路磁贴后，可以在这里按磁贴查看文献。')+'</section>';
+  return heading+'<div class="library-layout"><nav class="sheet library-index" aria-label="按磁贴查看">'+
+    '<h2>按磁贴查看</h2>'+visible.map(({idea,files})=>'<button class="collection" data-action="library-select" '+attr('id',idea.id)+' aria-pressed="'+(selected.idea===idea)+'">'+icon(idea.symbol)+'<span>'+esc(idea.title)+'</span><b>'+files.length+'</b></button>').join('')+'</nav>'+
+    '<section class="sheet"><div class="section-title"><div><h2>'+esc(selected.idea.title)+'</h2><p>'+selected.files.length+' 篇参考文献</p></div>'+'<div class="bar-actions">'+button('打开磁贴','arrow','open-ref-tab',attr('id',selected.idea.id))+button('上传文献','upload','upload-library',attr('id',selected.idea.id),'primary')+'</div>'+'</div>'+
+    '<div class="list">'+(selected.files.map(file=>renderFile(selected.idea,file)).join('')||empty('这张磁贴暂无文献。打开磁贴即可上传。'))+'</div></section></div>';
+}
+function prettySize(size) {
+  if(size<1024) return size+' B';
+  if(size<1024*1024) return (size/1024).toFixed(1)+' KB';
+  return (size/1024/1024).toFixed(1)+' MB';
+}
+function renderStorage() {
+  const files=data.ideas.flatMap(idea => idea.files);
+  const folder=folderHandle?'已选择：'+folderHandle.name:'浏览器默认下载位置';
+  const usage=files.length+' 个文件 · '+prettySize(files.reduce((total,file)=>total+file.blob.size,0));
+  const storage=desktopBridge?
+    '<p class="hint storage-path"><code>'+esc(workspacePath || '正在读取工作区位置…')+'</code></p><p class="hint">磁贴、上传文件和运行缓存共用此目录。更换位置后，应用会重新打开。</p>':
+    '<p class="hint">'+(db?'网页数据目录由浏览器管理。桌面版可以更改工作区位置。':'本次修改暂存于当前页面。')+'</p>';
+  const locationActions=desktopBridge?
+    '<div class="bar-actions">'+button('打开文件夹','folder','workspace-open')+button('更改位置','edit','workspace-pick','','primary')+'</div>':'';
+  return '<div class="heading"><div><h1>文件位置</h1><p>管理工作区目录和 ZIP 导出位置。</p></div></div>'+
+  '<section class="sheet"><h2 class="storage-title">存储与导出</h2><div class="storage-row"><div><h3>工作区存储</h3>'+storage+'<p class="hint">'+usage+'</p></div>'+locationActions+'</div>'+
+  '<div class="storage-row"><div><h3>ZIP 导出位置</h3><p class="hint storage-path">'+esc(folder)+'</p>'+(typeof window.showDirectoryPicker!=='function'?'<p class="hint">可在浏览器的下载设置中修改此位置。</p>':'<p class="hint">选择的文件夹在本次打开期间有效。</p>')+'</div><div class="bar-actions">'+((desktopBridge?.chooseExportFolder || typeof window.showDirectoryPicker==='function')?button('选择文件夹','folder','pick-folder'):'')+(folderHandle?button('使用下载位置','export','reset-folder'):'')+'</div></div></section>'+
+  '<section class="sheet"><h2 class="storage-title">磁贴文件</h2>'+data.ideas.map(idea=>'<div class="storage-row"><div><h3>'+esc(idea.title)+'</h3><p class="hint">'+idea.files.length+' 个文件 · '+prettySize(idea.files.reduce((total,file)=>total+file.blob.size,0))+'</p></div>'+button('导出 ZIP','export','zip',attr('id',idea.id))+'</div>').join('')+'</section>';
+}
+const options=(values,selected) => values.map(([value,label]) => '<option value="'+esc(value)+'" '+(value===selected?'selected':'')+'>'+esc(label)+'</option>').join('');
+function showForm(title,fields,task,submit='保存') {
+  $('dialog-title').textContent=title;
+  $('fields').innerHTML=fields;
+  $('submit').textContent=submit;
+  $('submit').classList.toggle('destructive',submit.startsWith('删除') || submit==='移除');
+  dialogTask=task;
+  $('dialog').showModal();
+}
+function noteForm(idea,id) {
+  const existing=id?idea.notes?.find(note=>note.id===id):null;
+  if(id&&!existing) return;
+  showForm(existing?'编辑便利贴':'添加便利贴',
+    '<label>笔记内容<textarea name="note" required placeholder="写下一个想法、疑问或待验证的线索">'+
+    esc(existing?.text)+'</textarea></label>',async form=>{
+    const text=form.get('note').trim();
+    if(!text) throw new Error('请填写笔记内容。');
+    await updateIdea(idea.id,item=>{
+      const notes=item.notes ??= [];
+      if(existing) {
+        const note=notes.find(note=>note.id===id);
+        if(!note) throw new Error('这张便利贴已删除。');
+        note.text=text;
+        return;
+      }
+      const last=noteColors.indexOf(notes.at(-1)?.tone);
+      notes.push({id:uid(),text,tone:noteColors[(last+1)%noteColors.length]});
+    });
+    notify(existing?'便利贴已更新。':'便利贴已添加。');
+  },existing?'保存修改':'添加便利贴');
+}
+function deleteNote(idea,id) {
+  if(!idea.notes?.some(note=>note.id===id)) return;
+  showForm('删除便利贴','<p class="hint">确定删除这张便利贴？</p>',async()=>{
+    await updateIdea(idea.id,item=>{ item.notes=item.notes.filter(note=>note.id!==id); });
+    notify('便利贴已删除。');
+  },'删除便利贴');
+}
+function ideaForm(idea) {
+  showForm(idea?'编辑磁贴':'新建思路',
+    '<label>思路标题<input name="title" required maxlength="80" value="'+esc(idea?.title)+'" placeholder="例如：城市绿地如何影响心理健康？"></label>'+
+    '<label>研究缘起（必填）<textarea name="origin" required placeholder="这个问题从哪里来？你想研究什么？">'+esc(idea?.origin)+'</textarea></label>'+
+    '<label>状态<select name="status">'+options(statuses.map(s=>[s,s]),idea?.status)+'</select></label>'+
+    '<label>磁贴颜色<select name="theme">'+options(Object.entries(themes),idea?.theme ?? 'lavender')+'</select></label>',
+    async form => {
+      const title=form.get('title').trim(),origin=form.get('origin').trim();
+      if (!title || !origin) throw new Error('请填写思路标题和研究缘起。');
+      const fields={title,origin,status:form.get('status'),theme:form.get('theme')};
+      if(idea) await updateIdea(idea.id,item => Object.assign(item,fields));
+      else {
+        const id=uid();
+        await change(state => state.ideas.push({...fields,id,symbol:'spark',groups:[],files:[],updated:Date.now()}));
+        openIdea(id);
+      }
+      notify('磁贴已保存。');
+    },idea?'保存':'创建磁贴');
+}
+
+function categoryForm(idea,previous) {
+  showForm(previous?'重命名文献分类':'新建文献分类','<label>分类名称<input name="group" required maxlength="28" value="'+esc(previous)+'" placeholder="例如：研究方法"></label>',async form => {
+    const group=form.get('group').trim();
+    if (!group || group==='未分类') throw new Error('请输入其他分类名称。');
+    if (group===previous) return;
+    await updateIdea(idea.id,item => {
+      if(item.groups.includes(group)) throw new Error('已存在同名分类。');
+      if(previous) {
+        const index=item.groups.indexOf(previous);
+        if(index<0) throw new Error('找不到该分类。');
+        item.groups[index]=group;
+        for(const file of item.files) if(file.section==='refs' && file.group===previous) file.group=group;
+      } else item.groups.push(group);
+    });
+    if(previous && groupFilter===previous) { groupFilter=group; render(); }
+    notify(previous?'文献分类已重命名。':'文献分类已添加。');
+  });
+}
+function deleteCategory(idea,group) {
+  const count=idea.files.filter(file=>file.section==='refs'&&file.group===group).length;
+  showForm('删除文献分类','<p class="hint">删除「'+esc(group)+'」？'+(count?'其中 '+count+' 篇文献会移到「未分类」，文件和备注会保留。':'')+'</p>',async()=>{
+    await updateIdea(idea.id,item=>{
+      item.groups=item.groups.filter(name=>name!==group);
+      for(const file of item.files) if(file.section==='refs' && file.group===group) file.group='未分类';
+    });
+    if(groupFilter===group) {groupFilter='未分类';render();}
+    notify('文献分类已删除。');
+  },'删除分类');
+}
+function deleteIdea(idea) {
+  showForm('删除磁贴','<p class="hint">永久删除「'+esc(idea.title)+'」及其研究缘起、分类、备注和 '+idea.files.length+' 个文件副本？这项操作无法撤销。</p>',async()=>{
+    await change(state=>{state.ideas=state.ideas.filter(item=>item.id!==idea.id);});
+    current=null;
+    navigate('wall');
+    notify('磁贴已删除。');
+  },'删除磁贴');
+}
+function refForm(idea,file) {
+  showForm('备注与分类','<p class="hint">'+esc(file.name)+'</p><label>分类<select name="group">'+options(['未分类',...idea.groups].map(group=>[group,group]),file.group)+'</select></label>'+
+    '<label>备注<textarea name="note" placeholder="记下重点、引用页码或阅读计划。">'+esc(file.note)+'</textarea></label>',
+    async form => {
+      await updateIdea(idea.id,item => {
+        const target=item.files.find(entry=>entry.id===file.id);
+        if(!target) throw new Error('找不到该文件。');
+        target.group=form.get('group');
+        target.note=form.get('note').trim();
+      });
+      notify('文献备注与分类已保存。');
+    });
+}
+function navigate(to) {
+  search.value='';
+  page=to;
+  render();
+  window.scrollTo(0,0);
+}
+function openIdea(id) {
+  current=id; tab='origin'; groupFilter='';
+  navigate('idea');
+}
+async function download(blob,name) {
+  if(desktopBridge?.fileAction) {
+    try { await desktopBridge.fileAction('download',name,new Uint8Array(await blob.arrayBuffer())); }
+    catch(error){notify(error.message);}
+    return;
+  }
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement('a');
+  anchor.href=url;
+  anchor.download=name;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function openFile(file) {
+  if(desktopBridge?.fileAction) {
+    try{await desktopBridge.fileAction('preview',file.name,new Uint8Array(await file.blob.arrayBuffer()));}
+    catch(error){notify(error.message);}
+    return;
+  }
+  const extension=file.name.split('.').pop().toLowerCase();
+  const preview={pdf:'application/pdf',txt:'text/plain',md:'text/plain',png:'image/png',jpeg:'image/jpeg',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp'}[extension];
+  if(!preview) return download(file.blob,file.name);
+  const url=URL.createObjectURL(file.blob.slice(0,file.blob.size,preview));
+  window.open(url,'_blank','noopener');
+  setTimeout(()=>URL.revokeObjectURL(url),300000);
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  let value=i;
+  for(let j=0;j<8;j++) value=value&1?(value>>>1)^0xedb88320:value>>>1;
+  return value>>>0;
+});
+function crc32(bytes) {
+  let value=0xffffffff;
+  for(const byte of bytes) value=(value>>>8)^crcTable[(value^byte)&255];
+  return (value^0xffffffff)>>>0;
+}
+async function makeZip(entries) {
+  if(entries.length>65535) throw new Error('文件数量超过 ZIP 原型支持的上限。');
+  const locals=[],central=[];
+  let offset=0,centralSize=0;
+  const date=new Date();
+  const dosDate=((Math.max(date.getFullYear(),1980)-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate();
+  const dosTime=(date.getHours()<<11)|(date.getMinutes()<<5)|(date.getSeconds()>>1);
+  for(const [path,blob] of entries) {
+    const name=encode.encode(path);
+    if(name.length>65535 || offset+blob.size+30+name.length>0xffffffff) throw new Error('文件大小超过 ZIP 原型支持的上限。');
+    const bytes=new Uint8Array(await blob.arrayBuffer()),crc=crc32(bytes);
+    const local=new Uint8Array(30+name.length),entry=new Uint8Array(46+name.length);
+    const l=new DataView(local.buffer),c=new DataView(entry.buffer);
+    l.setUint32(0,0x04034b50,true); l.setUint16(4,20,true); l.setUint16(6,0x800,true);
+    l.setUint16(10,dosTime,true); l.setUint16(12,dosDate,true); l.setUint32(14,crc,true); l.setUint32(18,bytes.length,true); l.setUint32(22,bytes.length,true); l.setUint16(26,name.length,true);
+    local.set(name,30);
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x800,true);
+    c.setUint16(12,dosTime,true); c.setUint16(14,dosDate,true); c.setUint32(16,crc,true); c.setUint32(20,bytes.length,true); c.setUint32(24,bytes.length,true); c.setUint16(28,name.length,true); c.setUint32(42,offset,true);
+    entry.set(name,46);
+    locals.push(local,blob);
+    central.push(entry);
+    offset+=local.length+blob.size;
+    centralSize+=entry.length;
+  }
+  if(offset+centralSize+22>0xffffffff) throw new Error('文件大小超过 ZIP 原型支持的上限。');
+  const end=new Uint8Array(22),view=new DataView(end.buffer);
+  view.setUint32(0,0x06054b50,true); view.setUint16(8,entries.length,true); view.setUint16(10,entries.length,true); view.setUint32(12,centralSize,true); view.setUint32(16,offset,true);
+  return new Blob([...locals,...central,end],{type:'application/zip'});
+}
+const cleanName=value=>value.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim().replace(/^[.]+|[. ]+$/g,'')||'文件';
+async function exportIdea(idea) {
+  const name=cleanName(idea.title)+'.zip';
+  const folder=folderHandle;
+  if(folder && !desktopBridge?.fileAction && await folder.requestPermission({mode:'readwrite'})!=='granted') throw new Error('未获得所选文件夹的写入权限。');
+  const paths=new Set(['磁贴信息.md','文献索引.json']);
+  function unique(path,name) {
+    let result=path+name,copy=2;
+    const dot=name.lastIndexOf('.');
+    const stem=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+    while(paths.has(result.toLowerCase())) result=path+stem+' ('+copy+++')'+ext;
+    paths.add(result.toLowerCase());
+    return result;
+  }
+  const files=idea.files.map(file=>({
+    name:file.name, section:sections[file.section], group:file.group, note:file.note, blob:file.blob,
+    path:unique(sections[file.section]+'/'+(file.section==='refs'?cleanName(file.group)+'/':''),cleanName(file.name))
+  }));
+  const notes=idea.notes ?? [];
+  const noteSummary=notes.length?'\n\n## 灵感笔记\n\n'+notes.map(note=>'- '+note.text.replace(/\r?\n/g,'\n  ')).join('\n'):'';
+  const summary='# '+idea.title+'\n\n状态：'+idea.status+'\n\n## 研究缘起\n\n'+idea.origin+noteSummary+'\n\n## 文件清单\n\n'+files.map(file=>'- '+file.path+(file.note?'\n  备注：'+file.note.replace(/\r?\n/g,'\n  '):'')).join('\n');
+  const index={title:idea.title,groups:idea.groups,references:files.filter(file=>file.section==='参考文献').map(({name,path,group,note})=>({name,path,group,note}))};
+  const zip=await makeZip([['磁贴信息.md',new Blob([summary])],['文献索引.json',new Blob([JSON.stringify(index,null,2)])],...files.map(file=>[file.path,file.blob])]);
+  if(desktopBridge?.fileAction) {
+    const target=await desktopBridge.fileAction('zip',name,new Uint8Array(await zip.arrayBuffer()));
+    if(target)notify('ZIP 已保存。');
+    return;
+  }
+  if(folder) {
+    let target=name,suffix=2,handle;
+    while(!handle) {
+      try {
+        await folder.getFileHandle(target);
+        target=name.slice(0,-4)+' ('+suffix+++').zip';
+      } catch(error) {
+        if(error.name==='TypeMismatchError') target=name.slice(0,-4)+' ('+suffix+++').zip';
+        else if(error.name==='NotFoundError') handle=await folder.getFileHandle(target,{create:true});
+        else throw error;
+      }
+    }
+    const writer=await handle.createWritable();
+    await writer.write(zip);
+    await writer.close();
+    notify('ZIP 已保存到「'+folder.name+'」。');
+  } else {
+    download(zip,name);
+    notify('ZIP 已交给浏览器下载。');
+  }
+}
+document.addEventListener('click',async event => {
+  const target=event.target.closest('button');
+  if(!target) return;
+  const {action,go,id,file:key,value,group}=target.dataset;
+  if(go) { navigate(go); return; }
+  if(!action) return;
+  const selected=id===undefined?current:id;
+  const idea=data.ideas.find(item=>String(item.id)===String(selected));
+  const file=idea?.files.find(item=>item.id===key);
+  try {
+    switch(action) {
+      case 'filter': statusFilter=value; render(); break;
+      case 'tab': tab=value; groupFilter=''; render(); break;
+      case 'group-filter': groupFilter=value; render(); break;
+      case 'map-group': groupFilter=value; render(); break;
+      case 'new': ideaForm(); break;
+      case 'edit-idea': ideaForm(idea); break;
+      case 'delete-idea': deleteIdea(idea); break;
+      case 'library-select': libraryId=id; render(); break;
+      case 'open-ref-tab': if(idea) {openIdea(idea.id); tab='refs'; render();} break;
+      case 'open-idea': if(idea) openIdea(idea.id); break;
+      case 'back': navigate('wall'); break;
+      case 'close': if(!$('submit').disabled) $('dialog').close(); break;
+      case 'upload-library': beginUpload(idea.id,'refs'); break;
+      case 'upload': beginUpload(idea.id,tab,group || groupFilter); break;
+      case 'add-note': noteForm(idea); break;
+      case 'edit-note': noteForm(idea,value); break;
+      case 'delete-note': deleteNote(idea,value); break;
+      case 'add-group': categoryForm(idea); break;
+      case 'rename-group': categoryForm(idea,value); break;
+      case 'delete-group': deleteCategory(idea,value); break;
+      case 'edit-ref': if(file) refForm(idea,file); break;
+      case 'open-file': if(file) openFile(file); break;
+      case 'download-file': if(file) download(file.blob,file.name); break;
+      case 'delete-file':
+        if(file) showForm('移除文件','<p class="hint">确定从磁贴中移除「'+esc(file.name)+'」？</p>',async()=>{
+          await updateIdea(idea.id,item => { item.files=item.files.filter(entry=>entry.id!==file.id); });
+          notify('文件已从磁贴移除。');
+        },'移除');
+        break;
+      case 'zip':
+        if(idea) {
+          target.disabled=true;
+          try { await exportIdea(idea); } finally { target.disabled=false; }
+        }
+        break;
+      case 'workspace-open':
+      case 'workspace-pick':
+        await queue;
+        desktopBridge.postMessage(action);
+        break;
+      case 'pick-folder':
+        if(desktopBridge?.chooseExportFolder) {
+          const name=await desktopBridge.chooseExportFolder();
+          if(name)folderHandle={name};
+        } else folderHandle=await window.showDirectoryPicker({mode:'readwrite'});
+        render();
+        break;
+      case 'reset-folder': await desktopBridge?.resetExportFolder?.(); folderHandle=undefined; render(); break;
+    }
+  } catch(error) {
+    if(error.name!=='AbortError') notify(error.message || '操作未完成，请重试。');
+  }
+});
+$('form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=$('submit');
+  submit.disabled=true;
+  try {
+    await dialogTask(new FormData($('form')));
+    $('dialog').close();
+  } catch(error) { notify(error.message || '保存失败，请重试。'); }
+  finally { submit.disabled=false; }
+});
+$('dialog').addEventListener('cancel',event=>{ if($('submit').disabled) event.preventDefault(); });
+function beginUpload(id,section,group) {
+  pendingUpload={id,section,group:section==='refs'?(group || '未分类'):''};
+  const picker=$('upload');
+  picker.value='';
+  picker.click();
+}
+$('upload').addEventListener('change',async event=>{
+  const files=Array.from(event.target.files),destination=pendingUpload;
+  pendingUpload=undefined;
+  if(!destination || !files.length) return;
+  try {
+    const additions=[];
+    for(const file of files) {
+      let bytes;
+      try { bytes=await file.arrayBuffer(); }
+      catch { throw new Error('无法读取「'+file.name+'」。请确认源文件可以在本机打开。'); }
+      additions.push({id:uid(),section:destination.section,group:destination.group,
+        name:file.name,blob:new Blob([bytes],{type:file.type}),note:'',added:Date.now()});
+    }
+    await updateIdea(destination.id,idea=>{
+      if(destination.section==='refs' && destination.group!=='未分类' && !idea.groups.includes(destination.group))
+        throw new Error('目标分类已删除，请重新选择分类后上传。');
+      idea.files.push(...additions);
+    });
+    notify('已添加 '+files.length+' 个文件。');
+  } catch(error) {
+    if(error.name==='QuotaExceededError') notify('工作区可用空间不足，文件未添加。');
+    else if(error.name==='UnknownError' || error.name==='AbortError' || /IOError/i.test(error.message))
+      notify('无法写入工作区，文件未添加。请检查当前目录的写入权限和可用空间。');
+    else notify(error.message || '上传失败，文件未添加。');
+  }
+});
+$('upload').addEventListener('cancel',()=>{pendingUpload=undefined;});
+search.addEventListener('input',()=>{
+  if(page!=='wall' && page!=='library') page='wall';
+  if(page==='wall') statusFilter='';
+  render();
+});
+
+document.addEventListener('dragstart',event=>{
+  const node=event.target.closest('.map-leaf');
+  if(!node || !event.dataTransfer) return;
+  draggedRef={idea:node.dataset.id,file:node.dataset.file};
+  event.dataTransfer.setData('text/plain',node.dataset.file);
+  event.dataTransfer.effectAllowed='move';
+  node.classList.add('dragging');
+});
+document.addEventListener('dragover',event=>{
+  const target=event.target.closest('.map-branch');
+  if(!draggedRef || !target) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect='move';
+  target.classList.add('drop-target');
+});
+document.addEventListener('dragleave',event=>{
+  const target=event.target.closest('.map-branch');
+  if(target && !target.contains(event.relatedTarget)) target.classList.remove('drop-target');
+});
+function clearDrag() {
+  document.querySelectorAll('.drop-target,.dragging').forEach(node=>node.classList.remove('drop-target','dragging'));
+  draggedRef=undefined;
+}
+document.addEventListener('dragend',clearDrag);
+document.addEventListener('drop',async event=>{
+  const target=event.target.closest('.map-branch');
+  if(!draggedRef || !target || String(current)!==draggedRef.idea) return;
+  event.preventDefault();
+  const {file:id}=draggedRef, group=target.dataset.dropGroup;
+  clearDrag();
+  try {
+    await updateIdea(current,idea=>{
+      const file=idea.files.find(entry=>entry.id===id&&entry.section==='refs');
+      if(!file) throw new Error('找不到该文献。');
+      if(group!=='未分类'&&!idea.groups.includes(group)) throw new Error('找不到该分类。');
+      file.group=group;
+    });
+    notify('文献已移动到「'+group+'」。');
+  } catch(error) { notify(error.message || '移动失败，请重试。'); }
+});
+document.addEventListener('change',event=>{ if(event.target.id==='sort') { order=event.target.value; render(); } });
+document.addEventListener('keydown',event=>{
+  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!$('dialog').open) {event.preventDefault(); search.focus();}
+});
+init().then(()=>{
+  $('startup-notice').showModal();
+});
+</script>
+</body>
+</html>

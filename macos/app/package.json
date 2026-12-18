@@ -1,0 +1,7 @@
+{
+  "name": "yansi",
+  "version": "2.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "dependencies": { "fflate": "0.8.2" }
+}

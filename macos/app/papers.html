@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academic Path · 学术之路</title>
+<style>
+:root{color-scheme:light;--ink:#192e26;--muted:#53675c;--green:#18543c;--deep:#123c2d;--line:#dbe4db;--paper:#f5f7f2;--white:#fff;--wash:#e7efe6;--serif:Georgia,"Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.58 "Microsoft YaHei UI","PingFang SC",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #408562;outline-offset:3px}
+.shell{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
+.sidebar{background:var(--deep);color:#f7faf6;padding:30px 19px 22px;display:flex;flex-direction:column;min-height:100vh}
+.brand{padding:5px 10px 24px;border-bottom:1px solid #ffffff26;font-size:22px;font-weight:750;letter-spacing:.025em}
+.brand strong{display:block;font:700 19px/1.15 Georgia,serif;letter-spacing:0}.brand span{display:block;margin-top:5px;color:#d3e3d8;font-size:13px;font-weight:500}
+.sidebar nav{display:grid;gap:7px;margin-top:24px}
+.nav-button{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 12px;border:1px solid transparent;border-radius:8px;color:inherit;background:transparent;font-weight:650}
+.nav-button:hover{background:#ffffff12}
+.nav-button[aria-current="page"]{background:#f2f7ee;color:var(--deep)}
+.mark{width:17px;height:18px;border:1.6px solid currentColor;display:inline-block;position:relative;border-radius:2px;flex:none}
+.mark:after{content:"";position:absolute;left:3px;right:3px;top:5px;height:1.5px;background:currentColor;box-shadow:0 4px currentColor}
+.mark-meet{height:15px;border-radius:3px}.mark-meet:after{top:3px;left:0;right:0;box-shadow:none}
+.mark-honor{border-radius:50%;width:16px;height:16px}.mark-honor:after{top:13px;left:5px;right:auto;width:2px;height:6px;box-shadow:3px 0 currentColor}
+.sidebar footer{margin-top:auto;padding:28px 10px 4px;font-size:12px;color:#d3e3d8}
+.work{min-width:0;padding:36px clamp(22px,4vw,62px) 42px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}
+h1{margin:0;font-size:37px;line-height:1.18;letter-spacing:-.028em}
+.subtitle{margin:9px 0 0;color:var(--muted)}
+.button{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:8px;font-weight:650;min-height:43px}
+.button:hover{background:#eef4eb}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.primary:hover{background:#226a4d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:22px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:#e8eee5;padding:4px;border-radius:9px}
+.tabs button{border:0;background:transparent;border-radius:6px;padding:5px 11px;font-weight:650;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:#fff;color:var(--green);box-shadow:0 1px 4px #1a342219}
+.search{display:flex;align-items:center;gap:9px}.search input{background:#fff;border:1px solid var(--line);border-radius:8px;min-height:41px;padding:7px 11px;width:min(245px,65vw)}.count{white-space:nowrap;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,231px),1fr));gap:18px;align-items:stretch}
+.tile{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;transition:border-color .15s,transform .15s;color:inherit}
+.tile:hover{border-color:#76a28c;transform:translateY(-2px)}
+.art{height:181px;width:100%;display:grid;place-items:center;overflow:hidden;background:#e2ebe0;position:relative}
+.art.paper{background:linear-gradient(115deg,#dfeadf,#eaf1e8)}
+.art.meet{background:#e2eae8}.art.honor{background:#eae8da}
+.art.project{background:#e4ebe4}.art.review{background:#ede9de}.art.finance{background:#e2ebee}
+.art.finance .sheet{width:110px;height:131px;border-bottom:3px dashed #b4c8c3}.art.project .sheet,.art.review .sheet{border-top:5px solid #608270}
+.pinned{border-style:dashed;border-color:#a1b7a6}.pinned .art{background:#e1eae0}.state[data-state="未获批"]{color:#8c433a}.state[data-state="在审核"]{color:#825015}
+.project-flow{display:grid;grid-template-columns:minmax(98px,1fr) 32px minmax(98px,1fr);grid-template-rows:42px 42px;gap:8px 0;max-width:440px;margin:4px 0 15px;align-items:stretch}
+.project-state{display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:#f8faf6;color:var(--muted);font-weight:650}
+.project-state[aria-current="step"]{background:var(--green);border-color:var(--green);color:#fff}
+.project-state[data-stage="在审核"]{grid-area:1/1/3/2;align-self:center;min-height:42px}.project-state[data-stage="已获批"]{grid-area:1/3}.project-state[data-stage="未获批"]{grid-area:2/3}
+.branch{grid-area:1/2/3/3;position:relative}.branch::after{content:"";position:absolute;top:21px;bottom:21px;left:50%;right:0;border:1px solid #879d8e;border-right:0}.branch::before{content:"";position:absolute;top:50%;left:0;width:50%;border-top:1px solid #879d8e}
+.sheet{width:115px;height:148px;background:#fffefd;box-shadow:0 5px 22px #213c2d24;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:14px 11px 9px;gap:6px;color:#244333;transform:rotate(-4deg)}
+.sheet em{font:7.5px/1.2 var(--serif);font-style:normal;letter-spacing:.04em;text-transform:uppercase}.sheet strong{font:700 10px/1.19 var(--serif)}.rules{width:100%;height:45px;background:repeating-linear-gradient(#506b554e 0 1px,transparent 1px 6px)}
+.meet .sheet{width:133px;height:128px;transform:rotate(-5deg);border-top:6px solid #2f6158}
+.meet .sheet strong{font:750 23px/1 var(--serif);letter-spacing:-.035em}
+.meet .sheet span:not(.rules){font-size:9px}
+.honor .sheet{width:166px;height:108px;outline:1px solid #ad9870;outline-offset:-7px;align-items:center;justify-content:center;text-align:center;transform:rotate(-4deg)}
+.honor .sheet strong{font-size:11px}.seal{width:19px;height:19px;border:3px double #986733;border-radius:50%;margin-top:2px}
+.tile-body{padding:16px 16px 14px;width:100%;flex:1;display:flex;flex-direction:column;gap:7px}
+.tile h2{font-size:17px;line-height:1.45;margin:0;font-weight:750;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.tile-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;margin-top:auto;border-top:1px solid #edf0eb;font-size:13px}
+.state{font-weight:700;color:#21543d}.state[data-state="返修"],.state[data-state="待转投"]{color:#825015}.state[data-state="拒绝"]{color:#8c433a}
+.more{color:var(--green);font-weight:700}
+.empty{border:1px dashed #a8baaa;border-radius:12px;padding:42px;text-align:center;color:var(--muted);grid-column:1/-1}
+dialog{width:min(680px,calc(100vw - 26px));padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 12px 65px #122c2760;max-height:calc(100dvh - 30px)}
+dialog::backdrop{background:#12271fcc}
+.modal-head,.modal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:#f8faf6}
+.modal-head h2{margin:0;font-size:21px}.modal-bar{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end}
+.close{border:0;background:transparent;border-radius:6px;font-size:22px;width:40px;height:38px}.close:hover{background:var(--wash)}
+.modal-body{padding:17px 22px}.modal-body h3{font-size:17px;margin:19px 0 8px}
+.info{display:grid;grid-template-columns:90px minmax(0,1fr);gap:5px 12px;margin:0}.info dt{color:var(--muted)}.info dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.file-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}.file-list li{padding:7px 0;border-bottom:1px solid #e9eee8;display:flex;gap:11px;min-width:0;overflow-wrap:anywhere}.file-list b{flex:0 0 83px}.file-list a{color:var(--green)}
+.pipeline{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 13px}.step{border:1px solid var(--line);padding:5px 9px;background:#fbfdf9;border-radius:6px}.step[aria-pressed="true"]{background:var(--green);color:white}
+.submission-map{grid-column:1/-1;min-width:0}
+.submission-map .map-help{margin:0 0 9px;color:var(--muted)}
+.map-scroll{overflow:auto;max-height:calc(100vh - 235px);min-height:180px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.map-lane{display:flex;width:max-content;min-width:100%;border-bottom:1px solid var(--line);align-items:stretch}
+.map-lane:last-child{border-bottom:0}
+.map-title{position:sticky;left:0;z-index:1;display:flex;align-items:center;margin:0;width:190px;flex:none;padding:14px;background:#f4f7f2;border-right:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.map-track{display:flex;align-items:stretch;padding:12px 16px}
+.map-journal{border:1px solid var(--line);border-radius:8px;background:#f9fbf8;padding:8px}
+.map-journal h4{margin:0 0 6px;font-size:13px;max-width:260px;overflow-wrap:anywhere}
+.map-nodes{display:flex;gap:17px}
+.map-node{position:relative;display:grid;gap:3px;text-align:left;width:108px;padding:7px 9px;border:1px solid #a9c7b7;border-radius:6px;background:#ecf5ef;font-weight:650}
+.map-node:hover{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.map-node time{color:var(--muted);font-size:11px;font-weight:400;white-space:nowrap}
+.map-node[data-stage="待投稿"]{background:#f3f5f2;border-color:var(--line)}
+.map-node[data-stage="返修"],.map-node[data-stage="待转投"]{background:#fcf3dc;border-color:#dbc58b}
+.map-node[data-stage="拒绝"]{background:#fbeeea;border-color:#dbb5aa}
+.map-node[data-stage="已录用"],.map-node[data-stage="已发表"]{background:#dfefe4;border-color:#8ab69c}
+.map-node+.map-node::before,.map-link::before{content:"";position:absolute;top:50%;left:-18px;width:17px;border-top:1px solid #789587;pointer-events:none}
+.map-node+.map-node::after,.map-link::after{content:"";position:absolute;top:calc(50% - 3px);left:-7px;width:5px;height:5px;border:solid #789587;border-width:1px 1px 0 0;transform:rotate(45deg);pointer-events:none}
+.map-link{position:relative;align-self:stretch;display:grid;place-items:center;width:34px;flex:none;font-size:11px;color:var(--muted);padding-bottom:18px}
+.map-link::before{left:0;width:100%}.map-link::after{left:auto;right:2px}
+.map-link.transfer::before{border-top-style:dashed}
+.form-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px;min-width:0;font-weight:650}.wide{grid-column:1/-1}
+.field input,.field select,.field textarea{padding:8px;border:1px solid #cbd9ce;border-radius:6px;background:#fff;width:100%;font-weight:400}.field textarea{resize:vertical;min-height:70px}
+.upload{font-weight:400;display:grid;grid-template-columns:minmax(95px,150px) 1fr;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.upload input{max-width:100%}.existing-file{font-size:12px;color:var(--muted)}
+.art img{width:100%;height:100%;object-fit:contain;padding:7px}.file-button,.link-button{background:transparent;border:0;color:var(--green);padding:0;text-align:left;text-decoration:underline;overflow-wrap:anywhere}
+.link-button:hover,.file-button:hover{color:#287a57}.files-entry{display:flex;justify-content:space-between;gap:8px;margin:4px 0}.files-entry button{min-width:36px}.form-error{color:#963a30;margin:0 0 10px}.form-error:empty{display:none}
+.sidebar .library-button{color:#d3e3d8;background:none;border:0;text-align:left;padding:0;font:inherit}.sidebar .library-button:hover{text-decoration:underline}
+.sidebar footer{display:grid;justify-items:start;gap:8px}
+[hidden]{display:none!important}
+#views{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.journal-filter{min-height:39px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.module-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:9px 0 12px}
+.settings-group+.settings-group{margin-top:22px;padding-top:8px;border-top:1px solid var(--line)}
+.export-options{display:grid;gap:4px;max-height:min(50vh,430px);overflow:auto;margin:10px 0 0;padding:3px}
+.export-option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:7px;padding:9px 11px;cursor:pointer}
+.export-option:hover{background:#f5f8f3}.export-option input{accent-color:var(--green);width:17px;height:17px;margin-top:3px;flex:none}
+.export-option span{overflow-wrap:anywhere}.export-option .meta{display:block}
+.storage-path{display:block;overflow-wrap:anywhere;background:var(--wash);padding:10px 13px;border-radius:7px}
+.art.competition{background:#ece8db}.art.student{background:#e1ebe1}
+.art.book{background:#e7ece0}.art.book .sheet{border-left:7px solid #53735d}
+.student-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:10px}
+.student-paper{border:1px solid var(--line);border-radius:9px;background:#f8faf6;text-align:left;padding:12px;display:grid;gap:5px}.student-paper:hover{background:var(--wash)}
+.versions{display:grid;gap:12px;margin-top:8px}.version{border:1px solid var(--line);border-radius:8px;padding:10px 13px}.version p{margin:6px 0;white-space:pre-wrap}
+.task-area{grid-column:1/-1;display:grid;gap:15px}.task-group{border-bottom:1px solid var(--line);padding:0 0 12px}
+.task-group h3{margin:0 0 8px;font-size:15px}.task-group.today h3{font-size:26px}.task-group p{margin:0;color:var(--muted)}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0}.task-row+.task-row{border-top:1px solid #edf0eb}
+.task-row input{accent-color:var(--green);width:17px;height:17px;margin:6px 0 0;flex:none}.task-main{flex:1;min-width:0}.task-main b{display:block;font-size:14px;overflow-wrap:anywhere}
+.today .task-main b{font-size:20px}.done .task-main b{text-decoration:line-through;color:var(--muted)}
+.task-row .link-button{font-size:13px;flex:none;padding:3px}.task-main p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+dialog.exit-dialog{width:min(530px,calc(100vw - 26px))}
+:where(h2,h3,h1){overflow-wrap:anywhere}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.shell{grid-template-columns:177px minmax(0,1fr)}.sidebar{padding-left:12px;padding-right:12px}.work{padding-top:28px}.top{align-items:flex-start}}
+@media(max-width:620px){.shell{display:block}.sidebar{min-height:auto;padding:12px 13px}.brand{padding:0 4px 8px;font-size:19px}.sidebar nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.nav-button{padding:7px 8px;gap:5px;font-size:13px}.sidebar footer{padding:9px 4px 0}.work{padding:24px 15px}.top{flex-wrap:wrap}.top h1{font-size:32px}.art{height:145px}.form-fields{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.shell{display:block;min-height:0}.shell>.sidebar{display:none}.work{max-width:1390px;margin:auto;padding:34px 36px 40px;min-height:0}.top h1{font-family:inherit;letter-spacing:-.04em}@media(max-width:740px){.work{padding:24px 17px 28px}}
+</style></head>
+<body>
+<div class="shell">
+<aside class="sidebar"><div class="brand"><strong>Academic Path</strong><span>学术之路</span></div>
+<nav aria-label="模块">
+<button class="nav-button" data-mode="paper" aria-current="page"><i class="mark" aria-hidden="true"></i>论文</button>
+<button class="nav-button" data-mode="book"><i class="mark" aria-hidden="true"></i>专著</button>
+<button class="nav-button" data-mode="meet"><i class="mark mark-meet" aria-hidden="true"></i>学术会议</button>
+<button class="nav-button" data-mode="honor"><i class="mark mark-honor" aria-hidden="true"></i>相关荣誉</button>
+<button class="nav-button" data-mode="project"><i class="mark" aria-hidden="true"></i>项目申报</button>
+<button class="nav-button" data-mode="review"><i class="mark mark-honor" aria-hidden="true"></i>职称评审</button>
+<button class="nav-button" data-mode="finance"><i class="mark mark-meet" aria-hidden="true"></i>财务报销</button>
+<button class="nav-button" data-mode="competition"><i class="mark mark-honor" aria-hidden="true"></i>学生竞赛管理</button>
+<button class="nav-button" data-mode="student"><i class="mark" aria-hidden="true"></i>学生论文管理</button>
+<button class="nav-button" data-mode="todo"><i class="mark mark-meet" aria-hidden="true"></i>待办事项</button>
+</nav><footer><button class="library-button" type="button" id="settings">设置</button></footer></aside>
+<main class="work"><header class="top"><div><h1 id="title"></h1><p class="subtitle" id="subtitle"></p></div><div class="actions" id="page-actions"></div></header>
+<div class="toolbar"><div id="views"></div><div class="search"><input type="search" id="search" aria-label="搜索记录"><span class="count" id="count" aria-live="polite"></span></div></div>
+<section class="grid" id="records" aria-label="记录磁贴"></section></main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title"></h2><button class="close" type="button" aria-label="关闭">×</button></div><div id="dialog-content"></div></dialog>
+<dialog class="exit-dialog" id="exit-dialog" aria-labelledby="exit-title"><div class="modal-head"><h2 id="exit-title">是否增加一条明日待办？</h2></div><div id="exit-content"></div></dialog>
+<script>
+"use strict";
+const modules = {
+  paper:{name:"论文管理", description:"记录手稿投递、返修与转投，归档已发表论文。", add:"新建稿件", search:"搜索论文或期刊", noun:"篇",
+    fields:[["title","论文题目"],["journal","期刊"],["journalKind","期刊分类","journal-kind"],["date","节点日期","date"],["authors","作者"],["comments","审稿意见","textarea"],["notes","备注","textarea"]],
+    files:["手稿","数据包","Cover Letter","审稿意见","返修回复","补充材料","见刊 PDF","其他"]},
+  book:{name:"专著",description:"按书名、出版社、出版日期和作者归档专著 PDF。",add:"新增专著",search:"搜索书名、出版社或作者",noun:"部",
+    fields:[["title","书名"],["publisher","出版社"],["date","出版日期","date"],["authors","作者"]],
+    files:["专著 PDF"]},
+  meet:{name:"学术会议", description:"按场归档会议材料、宣读凭证与现场记录。", add:"新增会议", search:"搜索会议或地点", noun:"场",
+    fields:[["title","会议名称"],["date","日期","date"],["place","地点"],["notes","备注","textarea"]],
+    files:["录用通知","宣读证明","PPT","照片","其他"]},
+  honor:{name:"相关荣誉", description:"记录荣誉的时间、地点、授予平台及相关凭证。", add:"新增荣誉", search:"搜索荣誉或平台", noun:"项",
+    fields:[["title","荣誉名称"],["date","时间","date"],["place","地点"],["platform","平台"],["notes","备注","textarea"]],
+    files:["相关凭证"]},
+  project:{name:"项目申报",description:"跟踪已提交项目的审批情况，集中归档结项文档。",add:"新增申报",search:"搜索项目或申报单位",noun:"项",
+    fields:[["title","项目名称"],["date","申报日期","date"],["platform","申报单位"],["participants","参加人员"],["stage","审批状态","project-stage"],["notes","备注","textarea"]],
+    files:["申报书","受理回执","审批结果","其他材料"]},
+  review:{name:"职称评审",description:"按次保存评审记录、申报材料和证明文件。",add:"新增评审记录",search:"搜索评审名称或平台",noun:"项",
+    fields:[["title","评审名称"],["date","评审日期","date"],["place","地点"],["platform","评审平台"],["notes","备注","textarea"]],
+    files:["相关凭证"]},
+  finance:{name:"财务报销",description:"按事项归集电子车票、版面费和会务费发票。",add:"新增报销记录",search:"搜索报销事项或备注",noun:"项",
+    fields:[["title","报销事项"],["date","凭证日期","date"],["notes","备注","textarea"]],
+    files:["电子车票","版面费发票","会务费发票","其他凭证"]},
+  competition:{name:"学生竞赛管理",description:"按项目归档竞赛、参赛人员、获奖情况和佐证材料。",add:"新增竞赛项目",search:"搜索项目、参赛人员或获奖情况",noun:"项",
+    fields:[["title","竞赛项目名称"],["date","日期","date"],["level","项目级别"],["participants","参加人员"],["award","获奖情况"]],
+    files:["佐证文件"]},
+  student:{name:"学生论文管理",description:"按学生归档多篇论文，为每篇论文保留历次稿件。",add:"新增学生",search:"搜索学生姓名、年级、专业或论文题目",noun:"名",
+    fields:[["title","学生姓名"],["grade","年级"],["major","专业"],["graduation","预计毕业时间","month"]],
+    files:[]},
+  todo:{name:"待办事项",description:"查看和更新今日、逾期及之后的待办。",add:"新增待办",search:"搜索待办内容",noun:"条"}
+};
+const closure={fields:[["title","项目名称"],["date","结项日期","date"],["notes","备注","textarea"]],files:["结项报告","结项证明","其他结项文档"]};
+const projectStages=["在审核","已获批","未获批"];
+const policies={
+  review:{title:"职称评定章程",description:"学校职称评定办法、申报条件及评审细则",files:{"管理规定":[]}},
+  finance:{title:"财务报销管理规定",description:"校内报销制度、费用标准及办理流程",files:{"管理规定":[]}},
+  competition:{title:"学生竞赛管理规定",description:"竞赛认定、项目分级及奖项管理文件",files:{"管理规定":[]}}
+};
+const records = Object.fromEntries(Object.keys(modules).map(key=>[key,[]]));
+const transitions={"待投稿":[["在审","记录投递"]],"在审":[["返修","记录返修"],["拒绝","记录拒稿"],["已录用","记录录用"]],"返修":[["在审","提交返修稿"],["拒绝","记录拒稿"],["已录用","记录录用"]],"拒绝":[["待转投","准备转投"]],"待转投":[["在审","记录投递"]],"已录用":[["已发表","归档见刊"]]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function tomorrow(){const date=new Date();date.setDate(date.getDate()+1);date.setMinutes(date.getMinutes()-date.getTimezoneOffset());return date.toISOString().slice(0,10);}
+const journalKinds=["中文期刊","国际期刊"];
+let mode="paper", paperView="active", paperKind="", projectView="application", returnFocus=null;
+let hiddenModules=new Set();
+const dialog=$("#dialog");
+function native(action,data={}) { return parent.yansiPaperNative(action,data); }
+function newRecordId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("");}
+function notify(error){window.alert(error instanceof Error?error.message:error);}
+function archiveState(){
+ return {records:Object.fromEntries(Object.entries(records).filter(([key])=>key!=="paper")),policies};
+}
+function setPapers(items){records.paper=items;updateHeader();render();}
+function restoreArchive(state){
+ for(const [key,list] of Object.entries(state.records))if(key!=="paper"&&records[key])records[key]=list;
+ for(const key of Object.keys(policies))if(state.policies[key])policies[key].files=state.policies[key].files;
+}
+async function runAction(action,data,exported=false){
+ try{const value=await native(action,data);if(exported&&value)notify("已导出："+value);return value;}catch(error){notify(error);}
+}
+function button(text,fn,style="button"){
+  const el=document.createElement("button");el.className=style;el.type="button";el.textContent=text;el.addEventListener("click",fn);return el;
+}
+function updateHeader(){
+ const m=modules[mode];$("#title").textContent=m?.name||"尚未启用模块";$("#subtitle").textContent=m?.description||"在设置中启用需要使用的模块。";
+ $(".toolbar").hidden=!m;
+ for(const b of document.querySelectorAll(".nav-button")){
+   b.hidden=hiddenModules.has(b.dataset.mode);
+   if(b.dataset.mode===mode)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ }
+ if(!m){$("#page-actions").replaceChildren();return;}
+ $("#search").placeholder=m.search;
+ const published=mode==="paper"&&paperView==="published", map=mode==="paper"&&paperView==="map", closing=mode==="project"&&projectView==="closure";
+ if(map)$("#search").placeholder="搜索论文、期刊或节点";
+ $("#page-actions").replaceChildren();
+ if(mode!=="todo"){
+   const exportZip=button("导出模块 ZIP",()=>openExportPicker(mode));
+   exportZip.disabled=!records[mode].length&&!fileCount(policies[mode]?.files);
+   $("#page-actions").append(exportZip);
+ }
+ if(published){
+   const resume=button("导出发表简历",()=>runAction("resume",{},true));
+   resume.disabled=!records.paper.some(item=>item.stage==="已发表");
+   $("#page-actions").append(resume);
+ }
+ $("#page-actions").append(button(published?"补录已发表":closing?"新增结项":m.add,
+   ()=>mode==="todo"?openTodoForm():openForm(null,published?"已发表":null),"button primary"));
+ $("#views").replaceChildren();
+ if(mode==="paper"||mode==="project"){
+   const paper=mode==="paper";
+   const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("aria-label",paper?"论文分区":"项目分区");
+   const views=paper?[["active","投递与待处理"],["published","已发表"],["map","投稿地图"]]:[["application","申报"],["closure","结项"]];
+   for(const [key,name] of views){
+     const tab=button(name,()=>{
+       if(paper){paperView=key;if(key==="map")$("#search").value="";}
+       else projectView=key;
+       updateHeader();render();$("#views [aria-pressed=true]").focus();
+     },"");
+     tab.setAttribute("aria-pressed",String(key===(paper?paperView:projectView)));tabs.append(tab);
+   }
+   $("#views").append(tabs);
+   if(paper&&!map){
+     const category=document.createElement("select");category.className="journal-filter";category.setAttribute("aria-label","筛选期刊分类");
+     for(const [value,label] of [["","全部期刊"],...journalKinds.map(kind=>[kind,kind]),["unclassified","未分类"]])
+       category.add(new Option(label,value,false,value===paperKind));
+     category.addEventListener("change",()=>{paperKind=category.value;render();});
+     $("#views").append(category);
+   }
+ }
+}
+function thumb(r){
+ if(r.cover)return '<img src="'+esc(r.cover)+'" alt="">';
+ if(mode==="paper")return '<div class="sheet"><em>Manuscript</em><strong>'+esc(r.journal||"Working paper")+'</strong><span class="rules"></span></div>';
+ if(mode==="meet")return '<div class="sheet"><em>Conference</em><strong>'+esc(r.date.slice(5).replace("-","."))+'</strong><span>'+esc(r.place||"")+'</span><span class="rules"></span></div>';
+ if(mode==="honor")return '<div class="sheet"><em>Certificate</em><strong>'+esc(r.title)+'</strong><span class="seal"></span></div>';
+ const headings={book:"专著",review:"评审材料",finance:"电子凭证",competition:"竞赛项目",student:"学生论文"};
+ const heading=r.description?"管理规定":mode==="project"?(r.phase==="closure"?"结项文档":"项目申报书"):headings[mode];
+ return '<div class="sheet"><em>'+esc(heading)+'</em><strong>'+esc(r.title)+'</strong><span class="rules"></span></div>';
+}
+function fileCount(f){return Object.values(f||{}).reduce((n,items)=>n+items.length,0)}
+function render(){
+ if(!mode){$("#records").replaceChildren();return;}
+ const q=$("#search").value.trim().toLowerCase();
+ if(mode==="todo"){renderTodoPage(q);return;}
+ if(mode==="paper"&&paperView==="map"){renderSubmissionMap(q);return;}
+ const list=records[mode].filter(r=>(mode!=="paper"||((r.stage==="已发表")===(paperView==="published")&&
+     (!paperKind||(paperKind==="unclassified"?!r.journalKind:r.journalKind===paperKind))))&&
+   (mode!=="project"||r.phase===projectView)&&
+   [r.title,r.journal,r.authors,r.publisher,r.place,r.platform,r.date,r.notes,r.stage,r.level,r.participants,r.award,r.grade,r.major,
+     ...(r.manuscripts||[]).map(p=>p.title)].join(" ").toLowerCase().includes(q)).sort((a,b)=>(b.date||b.graduation||"").localeCompare(a.date||a.graduation||""));
+ $("#count").textContent=list.length+" "+modules[mode].noun;$("#records").replaceChildren();
+ const policy=policies[mode];
+ if(policy)$("#records").append(makeTile(policy,true));
+ for(const r of list)$("#records").append(makeTile(r));
+ if(!list.length)$("#records").insertAdjacentHTML("beforeend",'<div class="empty">'+(q?"没有符合搜索条件的记录。":"还没有记录。可从页面顶部新增。")+'</div>');
+}
+function mapStage(stage){
+ return ({在审:"送审／在审",拒绝:"拒稿"})[stage]||stage;
+}
+function renderSubmissionMap(query){
+ const paths=records.paper.map(paper=>({paper,nodes:[...(paper.history||[]),paper]}))
+   .filter(({paper,nodes})=>!query||[paper.title,...nodes.flatMap(node=>[node.journal,node.stage,mapStage(node.stage),node.date])]
+     .some(value=>String(value||"").toLowerCase().includes(query)))
+   .sort((a,b)=>(b.paper.date||"").localeCompare(a.paper.date||""));
+ $("#count").textContent=paths.length+" 篇 · "+paths.reduce((total,path)=>total+path.nodes.length,0)+" 个节点";
+ const container=$("#records");
+ container.replaceChildren();
+ if(!paths.length){
+   container.innerHTML='<div class="empty">'+(query?"没有符合搜索条件的投稿路径。":"保存论文后，这里会显示投稿路径。")+"</div>";
+   return;
+ }
+ const map=document.createElement("section");map.className="submission-map";map.setAttribute("aria-label","投稿地图");
+ const help=document.createElement("p");help.className="map-help";
+ help.textContent="每行是一篇论文。沿箭头查看各期刊的记录，点击节点可打开附件和审稿意见。";
+ const scroll=document.createElement("div");scroll.className="map-scroll";scroll.tabIndex=0;scroll.setAttribute("aria-label","可滚动的投稿路径");
+ for(const {paper,nodes} of paths){
+   const lane=document.createElement("article");lane.className="map-lane";
+   const title=document.createElement("h3");title.className="map-title";title.textContent=paper.title;
+   const track=document.createElement("div");track.className="map-track";
+   let journal=null,group;
+   for(const [index,node] of nodes.entries()){
+     const current=(node.journal||"").trim();
+     if(!group||current!==journal||node.stage==="待转投"){
+       if(group){
+         const link=document.createElement("span");link.className="map-link";
+         link.setAttribute("aria-hidden","true");
+         if(node.stage==="待转投"){link.classList.add("transfer");link.textContent="转投";}
+         track.append(link);
+       }
+       journal=current;
+       const journalBox=document.createElement("section");journalBox.className="map-journal";
+       const heading=document.createElement("h4");heading.textContent=journal||"未填写期刊";
+       group=document.createElement("div");group.className="map-nodes";
+       journalBox.append(heading,group);track.append(journalBox);
+     }
+     const stage=mapStage(node.stage);
+     const marker=button(stage,()=>openDetail(paper,index),"map-node");marker.dataset.stage=node.stage;
+     marker.setAttribute("aria-label",[stage,node.date,current,paper.title].filter(Boolean).join("，"));
+     const date=document.createElement("time");date.dateTime=node.date;date.textContent=node.date;
+     marker.append(date);group.append(marker);
+   }
+   lane.append(title,track);scroll.append(lane);
+ }
+ map.append(help,scroll);container.append(map);
+}
+function makeTile(r,pinned=false){
+   const tile=button("",()=>pinned?openPolicy(r):mode==="student"?openStudent(r.id):openDetail(r),pinned?"tile pinned":"tile");
+   const meta=pinned?r.description:({paper:[r.journal,r.journalKind,r.quartile],book:[r.publisher,r.authors],student:[r.grade,r.major],competition:[r.level,r.award]}[mode]||[r.place,r.platform]).filter(Boolean).join(" · ");
+   const status=pinned?"固定入口":mode==="student"?(r.manuscripts?.length||0)+" 篇论文":r.stage||fileCount(r.files)+" 个附件";
+   const date=pinned?fileCount(r.files)+" 份文件":mode==="student"?(r.graduation?"预计 "+r.graduation+" 毕业":""):r.date;
+   tile.innerHTML='<div class="art '+mode+'" aria-hidden="true">'+thumb(r)+'</div><div class="tile-body"><h2>'+esc(r.title)+'</h2>'+
+       (meta?'<div class="meta">'+esc(meta)+'</div>':'')+(date?'<div class="meta">'+esc(date)+'</div>':'')+
+       '<div class="tile-foot"><span class="state" data-state="'+esc(r.stage||"")+'">'+esc(status)+'</span><span class="more">'+(pinned?"查看规定":"查看详情")+'</span></div></div>';
+   return tile;
+}
+function show(title){
+ if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();}
+ $("#dialog-title").textContent=title;
+ $("#dialog-content").replaceChildren();
+}
+function info(rows){return '<dl class="info">'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||"—")+'</dd>').join("")+'</dl>';}
+function filesView(files){
+ const entries=Object.entries(files||{}).flatMap(([key,items])=>items.map(item=>({key,...item})));
+ if(!entries.length)return '<p class="meta">暂无附件。</p>';
+ return '<ul class="file-list">'+entries.map(({key,name,id})=>'<li><b>'+esc(key)+'</b><button type="button" class="file-button" data-file="'+esc(id)+'">'+esc(name)+'</button></li>').join("")+'</ul>';
+}
+dialog.addEventListener("click",event=>{
+ const file=event.target.closest("[data-file]");
+ if(file)runAction("open",{id:file.dataset.file,kind:mode});
+});
+function openPolicy(policy){
+ show(policy.title);
+ const body=document.createElement("div");body.className="modal-body";
+ body.innerHTML='<p class="meta">'+esc(policy.description)+'</p>'+filesView(policy.files);
+ const bar=document.createElement("div");bar.className="modal-bar";
+ const add=button("上传校内规定",async()=>{
+   add.disabled=true;
+   const previous=policy.files["管理规定"];
+   try{
+     const chosen=await native("pick",{category:"管理规定"});
+     if(!chosen.length)return;
+     policy.files["管理规定"]=[...previous,...chosen];
+     await native("saveArchive",{archive:archiveState()});render();openPolicy(policy);
+   }catch(error){policy.files["管理规定"]=previous;notify(error);}
+   finally{add.disabled=false;}
+ },"button primary");
+ bar.append(add);$("#dialog-content").append(body,bar);
+}
+function projectFlow(stage){
+ return '<h3>审批流程</h3><div class="project-flow" aria-label="当前状态：'+esc(stage)+'"><span class="branch" aria-hidden="true"></span>'+
+   projectStages.map(label=>'<span class="project-state" data-stage="'+label+'" '+(label===stage?'aria-current="step"':'')+'>'+label+'</span>').join("")+'</div>';
+}
+function openDetail(r,selected){
+ show(r.title);
+ const body=document.createElement("div");body.className="modal-body";
+ let currentNode=r;
+ if(mode==="paper"){
+   const nodes=[...(r.history||[]),r], current=selected??nodes.length-1, n=nodes[current];
+   currentNode=n;
+   const pipeline=document.createElement("div");pipeline.className="pipeline";pipeline.setAttribute("aria-label","投稿流程");
+   for(const [i,node] of nodes.entries()){
+     const step=button(node.stage,()=>openDetail(r,i),"step");step.setAttribute("aria-pressed",String(i===current));pipeline.append(step);
+   }
+   const h=document.createElement("h3");h.textContent="投稿流程";body.append(h,pipeline);
+   body.insertAdjacentHTML("beforeend",info([["期刊",n.journal],["期刊分类",n.journalKind||"未分类"],["日期",n.date],["作者",r.authors],...(n.stage==="已发表"?[["分区",n.quartile],["收录情况",n.indexing],["作者顺序",n.authorOrder],["DOI",n.doi]]:[]),["审稿意见",n.comments],["备注",n.notes]])+"<h3>节点附件</h3>"+filesView(n.files));
+ }else if(mode==="project"){
+   const applied=r.phase==="application";
+   body.innerHTML=(applied?projectFlow(r.stage):"")+info([[applied?"申报日期":"结项日期",r.date],...(applied?[["申报单位",r.platform],["参加人员",r.participants]]:[]),["备注",r.notes]])+
+       (applied?"<h3>申报材料</h3>":"<h3>结项文档</h3>")+filesView(r.files);
+ }else{
+   const headings={book:"专著 PDF",finance:"报销凭证",competition:"佐证文件"};
+   const rows=modules[mode].fields.filter(([key])=>key!=="title").map(([key,label])=>[label,r[key]]);
+   body.innerHTML=info(rows)+"<h3>"+(headings[mode]||"附件")+"</h3>"+filesView(r.files);
+ }
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ if(mode==="paper"){
+   for(const [state,label] of transitions[r.stage]||[])bar.append(button(label,()=>openForm(r,state)));
+   bar.append(button("更改期刊分类",()=>openJournalClassification(r,currentNode,selected)));
+   bar.append(button("导出节点 ZIP",()=>runAction("zip",{id:r.id,nodeId:currentNode.nodeId},true)));
+   if(r.stage!=="已发表")bar.append(button("选封面",()=>openCoverPicker(r)));
+ }
+ if(mode==="project"&&r.phase==="application"&&r.stage==="已获批"){
+   const linked=records.project.find(item=>item.id===r.closureId);
+   bar.append(button(linked?"查看结项":"添加结项",()=>linked?openDetail(linked):openForm(null,null,r)));
+ }
+ bar.append(button("删除",()=>deleteRecord(r)));
+ if(!hiddenModules.has("todo"))bar.append(button("添加待办",()=>openTodoForm(null,r.title,()=>openDetail(r,selected))));
+ bar.append(button("编辑记录",()=>openForm(r,null,null,currentNode),"button primary"));
+ $("#dialog-content").append(body,bar);
+}
+function journalKindControl(value){
+ return '<label class="field">期刊分类<select name="journalKind"><option value="">未分类</option>'+
+   journalKinds.map(kind=>'<option'+(value===kind?" selected":"")+'>'+kind+'</option>').join("")+'</select></label>';
+}
+function openJournalClassification(paper,node,selected){
+ show("更改期刊分类");
+ const form=document.createElement("form");
+ form.innerHTML='<div class="modal-body"><div class="form-error" role="alert"></div><p class="meta">'+
+   esc(paper.title)+' · '+esc(node.journal||node.stage)+'</p>'+journalKindControl(node.journalKind)+
+   '</div><div class="modal-bar"><button class="button" type="button">返回</button><button class="button primary" type="submit">保存分类</button></div>';
+ form.querySelector("button").addEventListener("click",()=>openDetail(paper,selected));
+ bindSave(form,async data=>{
+   const items=await native("journalKind",{id:paper.id,nodeId:node.nodeId,journalKind:data.journalKind});
+   setPapers(items);
+   openDetail(items.find(item=>item.id===paper.id),selected);
+ });
+ $("#dialog-content").append(form);
+}
+function openCoverPicker(paper){
+ show("选取手稿封面");
+ const body=document.createElement("div");body.className="modal-body";
+ const instruction=document.createElement("p");instruction.className="meta";
+ instruction.textContent="从已保存的 PDF 或 Word 手稿中选取首页，也可以从电脑选择文件。";
+ body.append(instruction);
+ const files=[...new Map([paper,...[...(paper.history||[])].reverse()].flatMap(node=>node.files?.["手稿"]||[])
+   .filter(file=>/\.(pdf|docx)$/i.test(file.name)).map(file=>[file.id,file])).values()];
+ async function select(fileId){
+   const items=await runAction("cover",{id:paper.id,fileId});
+   if(items){setPapers(items);dialog.close();}
+ }
+ for(const file of files){
+   const entry=document.createElement("div");entry.className="upload";
+   entry.append(button(file.name,()=>select(file.id),"link-button"));body.append(entry);
+ }
+ const bar=document.createElement("div");bar.className="modal-bar";
+ bar.append(button("返回",()=>openDetail(paper)),button("从电脑选文件",()=>select(null),"button primary"));
+ $("#dialog-content").append(body,bar);
+}
+async function deleteRecord(record){
+ if(mode==="paper"){
+   const items=await runAction("deletePaper",{id:record.id});if(items){setPapers(items);dialog.close();}
+   return;
+ }
+ if(!confirm("确定删除这条记录及附件？"))return;
+ try{await persistRecords(mode,records[mode].filter(item=>item!==record));dialog.close();}
+ catch(error){notify(error);}
+}
+function openForm(record,nextStage=null,application=null,node=null){
+ const closing=mode==="project"&&(application||record?.phase==="closure"||(!record&&projectView==="closure"));
+ const m=closing?closure:modules[mode], previous=node?{...node,title:record.title,authors:record.authors}:record||{}, advancing=Boolean(record&&nextStage);
+ show(advancing?"新增流程节点":record?"编辑记录":closing?"新增结项":nextStage==="已发表"?"补录已发表":m.add);
+ const form=document.createElement("form");
+ const stage=nextStage||previous.stage||"待投稿";
+ const fields=[...m.fields];
+ if(mode==="paper"&&stage==="已发表") fields.splice(4,0,["quartile","分区"],["indexing","收录情况"],["authorOrder","作者顺序"],["doi","DOI"]);
+ const inputs=fields.map(([key,label,kind])=>{
+   const value=key==="date"&&(!record||advancing)?today():key==="journal"&&nextStage==="待转投"?"":key==="title"&&application?application.title:previous[key];
+   const required=["title","date"].includes(key)||((key==="journal"||key==="quartile")&&mode==="paper"&&stage!=="待投稿");
+   if(kind==="project-stage")return '<label class="field">'+esc(label)+'<select name="stage">'+projectStages.map(state=>'<option'+(value===state?" selected":"")+'>'+state+'</option>').join("")+'</select></label>';
+   if(kind==="journal-kind")return journalKindControl(nextStage==="待转投"?"":value);
+   return '<label class="field '+(key==="title"||kind==="textarea"?"wide":"")+'">'+esc(key==="date"&&mode==="paper"&&stage==="已发表"?"见刊日期":label)+(required?" *":"")+
+   (kind==="textarea"?'<textarea name="'+key+'">'+esc(advancing?"":value)+'</textarea>':'<input name="'+key+'" type="'+(kind||"text")+'" value="'+esc(value)+'"'+(required?" required":"")+'>')+'</label>';
+ }).join("");
+ const workingFiles=Object.fromEntries(Object.entries(previous.files||{}).map(([key,list])=>[key,[...list]]));
+ const groups=m.files.filter(key=>key!=="见刊 PDF"||stage==="已发表");
+ form.innerHTML='<div class="modal-body"><div class="form-error" role="alert"></div><div class="form-fields">'+inputs+'</div>'+
+   (groups.length?'<h3>附件</h3>':'')+'<div class="upload-groups"></div></div><div class="modal-bar"><button class="button" type="button">取消</button><button class="button primary" type="submit">保存</button></div>';
+ const groupContainer=form.querySelector(".upload-groups");
+ for(const category of groups){
+     const row=document.createElement("div");row.className="upload";
+     const label=document.createElement("span");label.textContent=category;
+     const tools=document.createElement("div");
+     const singlePdf=category==="见刊 PDF"||category==="专著 PDF";
+     const choose=button(singlePdf?"选择 PDF":"添加文件",async()=>{
+       choose.disabled=true;
+       try{
+         const selected=await native("pick",{category});
+         if(!selected.length)return;
+         const selectedNames=new Set(selected.map(file=>file.name.toLowerCase()));
+         workingFiles[category]=singlePdf?selected:[...(workingFiles[category]||[]).filter(file=>!selectedNames.has(file.name.toLowerCase())),...selected];
+         refreshFiles();
+       }catch(error){notify(error);}finally{choose.disabled=false;}
+     },"link-button");
+     choose.setAttribute("aria-label","选择"+category);tools.append(choose);
+     const lines=document.createElement("div");
+     function refreshFiles(){
+       lines.replaceChildren();
+       for(const file of workingFiles[category]||[]){
+         const line=document.createElement("div");line.className="files-entry";
+         const name=document.createElement("span");name.className="existing-file";name.textContent=file.name;
+         line.append(name,button("移除",()=>{
+           workingFiles[category]=workingFiles[category].filter(item=>item.id!==file.id);refreshFiles();
+         },"link-button"));lines.append(line);
+       }
+     }
+     tools.append(lines);refreshFiles();
+     row.append(label,tools);groupContainer.append(row);
+ }
+ form.querySelector(".modal-bar button").addEventListener("click",()=>mode==="student"&&record?openStudent(record.id):record||application?openDetail(record||application):dialog.close());
+ bindSave(form,async data=>{
+   if(!data.title)throw new Error("请输入名称。");
+   if(mode==="book"&&!workingFiles["专著 PDF"]?.length)throw new Error("请选择专著 PDF。");
+   data.files=Object.fromEntries(Object.entries(workingFiles).filter(([,list])=>list.length));
+     if(mode==="paper"){
+       data.stage=stage;
+       const items=await native("savePaper",{id:record?.id,nodeId:previous.nodeId,advancing,record:data});
+       paperView=items.find(item=>item.id===record?.id)?.stage==="已发表"||stage==="已发表"?"published":"active";
+       setPapers(items);
+     }else{
+       data.id=record?.id||newRecordId();
+       if(mode==="project")data.phase=closing?"closure":"application";
+       if(application){
+         const linked=records.project.map(item=>item.id===application.id?{...item,closureId:data.id}:item);
+         await persistRecords("project",[...linked,data]);
+       }else await editRecord(mode,{...record,...data});
+       if(mode==="project"&&projectView!==data.phase){projectView=data.phase;updateHeader();render();}
+     }
+     dialog.close();
+ });
+ $("#dialog-content").append(form);
+}
+async function persistRecords(key,items){
+ const previous=records[key];
+ records[key]=items;
+ try{await native("saveArchive",{archive:archiveState()});updateHeader();render();}
+ catch(error){records[key]=previous;throw error;}
+}
+function editRecord(key,item){
+ const current=records[key];
+ return persistRecords(key,current.some(r=>r.id===item.id)?current.map(r=>r.id===item.id?item:r):[...current,item]);
+}
+function versionLabel(number){
+ const small=["","一","二","三","四","五","六","七","八","九","十"];
+ return "第"+(small[number]||number)+"版";
+}
+function openStudent(id){
+ const student=records.student.find(item=>item.id===id);
+ if(!student)return;
+ show(student.title);
+ const body=document.createElement("div");body.className="modal-body";
+ body.innerHTML=info([["年级",student.grade],["专业",student.major],["预计毕业",student.graduation]])+"<h3>论文</h3>";
+ const grid=document.createElement("div");grid.className="student-grid";
+ for(const paper of student.manuscripts||[]){
+   const tile=button("",()=>openStudentPaper(id,paper.id),"student-paper");
+   tile.innerHTML="<b>"+esc(paper.title)+"</b><span class='meta'>"+esc(paper.type)+" · "+paper.versions.length+" 个版本</span>";
+   grid.append(tile);
+ }
+ if(!grid.children.length)grid.innerHTML="<p class='meta'>还没有论文。</p>";
+ body.append(grid);
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ bar.append(button("删除",()=>deleteRecord(student)));
+ if(!hiddenModules.has("todo"))bar.append(button("添加待办",()=>openTodoForm(null,student.title,()=>openStudent(id))));
+ bar.append(button("编辑学生",()=>openForm(student)),button("新增论文",()=>openStudentPaperForm(id),"button primary"));
+ $("#dialog-content").append(body,bar);
+}
+function openStudentPaper(studentId,paperId){
+ const student=records.student.find(item=>item.id===studentId);
+ const paper=student.manuscripts.find(item=>item.id===paperId);
+ show(paper.title);
+ const body=document.createElement("div");body.className="modal-body";
+ body.innerHTML=info([["学生",student.title],["论文类型",paper.type]])+"<h3>稿件版本</h3>";
+ const versions=document.createElement("div");versions.className="versions";
+ for(const version of [...paper.versions].reverse()){
+   const entry=document.createElement("section");entry.className="version";
+   entry.innerHTML="<b>"+versionLabel(version.number)+"</b> <span class='meta'>"+esc(version.date)+"</span>"+
+     (version.notes?"<p>"+esc(version.notes)+"</p>":"")+filesView({"论文稿件":version.files});
+   versions.append(entry);
+ }
+ if(!versions.children.length)versions.innerHTML="<p class='meta'>还没有上传稿件。</p>";
+ body.append(versions);
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ bar.append(button("返回学生",()=>openStudent(studentId)),button("编辑论文",()=>openStudentPaperForm(studentId,paper)),
+   button("新增稿件版本",()=>openStudentPaperForm(studentId,paper,true),"button primary"));
+ $("#dialog-content").append(body,bar);
+}
+function openStudentPaperForm(studentId,paper=null,append=false){
+ const student=records.student.find(item=>item.id===studentId);
+ const nextNumber=(paper?.versions.at(-1)?.number||0)+1;
+ const canPick=append||!paper;
+ show(append?"上传"+versionLabel(nextNumber):paper?"编辑论文":"新增论文");
+ const form=document.createElement("form");
+ const types=["课程论文","毕业论文","投稿论文"];
+ form.innerHTML='<div class="modal-body"><div class="form-error" role="alert"></div>'+
+   (append?'<p class="meta">'+esc(paper.title)+'</p>':
+    '<div class="form-fields"><label class="field wide">论文题目 *<input name="title" required value="'+esc(paper?.title)+'"></label>'+
+    '<label class="field">论文类型<select name="type">'+types.map(type=>'<option'+(paper?.type===type?" selected":"")+'>'+type+'</option>').join("")+'</select></label></div>')+
+   (canPick?'<h3>'+versionLabel(nextNumber)+'稿件</h3><div class="version-picker"></div><label class="field">版本说明<textarea name="notes"></textarea></label>':'')+
+   '</div><div class="modal-bar"><button type="button" class="button cancel-form">取消</button><button type="submit" class="button primary">保存</button></div>';
+ let files=[];
+ if(canPick){
+   const picker=form.querySelector(".version-picker");
+   const names=document.createElement("p");names.className="meta";names.textContent="尚未选择文件";
+   const choose=button("选择稿件",async()=>{
+     choose.disabled=true;
+     try{const chosen=await native("pick",{category:"论文稿件"});if(chosen.length){files=chosen;names.textContent=files.map(item=>item.name).join("、");}}
+     catch(error){form.querySelector(".form-error").textContent=error.message;}finally{choose.disabled=false;}
+   });
+   picker.append(choose,names);
+ }
+ form.querySelector(".cancel-form").addEventListener("click",()=>paper?openStudentPaper(studentId,paper.id):openStudent(studentId));
+ bindSave(form,async data=>{
+   if(append&&!files.length)throw new Error("请选择这一版的论文稿件。");
+   const edited=paper?{...paper,versions:[...paper.versions]}:{id:newRecordId(),versions:[]};
+   if(!append){
+     if(!data.title)throw new Error("请输入论文题目。");
+     edited.title=data.title;edited.type=data.type;
+   }
+   if(files.length)edited.versions.push({number:nextNumber,date:today(),notes:data.notes,files});
+   const manuscripts=paper?student.manuscripts.map(p=>p.id===paper.id?edited:p):[...(student.manuscripts||[]),edited];
+   await editRecord("student",{...student,manuscripts});
+   openStudentPaper(studentId,edited.id);
+ });
+ $("#dialog-content").append(form);
+}
+function bindSave(form,commit){
+ form.addEventListener("submit",async event=>{
+   event.preventDefault();
+   const submit=form.querySelector("[type=submit]"),error=form.querySelector(".form-error");
+   if(submit.disabled)return;
+   const data=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim()]));
+   const label=submit.textContent;
+   submit.disabled=true;submit.textContent="正在保存…";error.textContent="";
+   try{await commit(data);}catch(ex){error.textContent=ex.message;}
+   finally{submit.disabled=false;submit.textContent=label;}
+ });
+}
+function todoGroup(label,items,onEdit,style="",empty=null){
+ if(!items.length&&!empty)return null;
+ const section=document.createElement("section");section.className="task-group "+style;
+ const heading=document.createElement("h3");heading.textContent=label;section.append(heading);
+ if(!items.length){const p=document.createElement("p");p.textContent=empty;section.append(p);}
+ for(const task of items){
+   const row=document.createElement("div");row.className=task.done?"task-row done":"task-row";
+   const check=document.createElement("input");check.type="checkbox";check.checked=task.done;check.setAttribute("aria-label","完成 "+task.title);
+   const details=document.createElement("div");details.className="task-main";
+   details.innerHTML="<b>"+esc(task.title)+"</b><p>"+esc([task.date,task.source,task.notes].filter(Boolean).join(" · "))+"</p>";
+   check.addEventListener("change",async()=>{
+     const checked=check.checked;
+     check.disabled=true;
+     try{await editRecord("todo",{...task,done:checked});if(style&&dialog.open&&$("#dialog-title").textContent==="今日待办")openToday();}
+     catch(error){check.checked=!checked;notify(error);}
+     finally{check.disabled=false;}
+   });
+   row.append(check,details,button("更新",()=>onEdit(task),"link-button"));section.append(row);
+ }
+ return section;
+}
+function todoList(tasks,onEdit){
+ const area=document.createElement("div");area.className="task-area";
+ const date=today(),sorted=[...tasks].sort((a,b)=>a.date.localeCompare(b.date));
+ const pending=sorted.filter(task=>!task.done);
+ for(const group of [
+   todoGroup("今日待办",pending.filter(task=>task.date===date),onEdit,"today","今天没有未完成的待办。"),
+   todoGroup("逾期待办",pending.filter(task=>task.date<date),onEdit,"overdue"),
+   todoGroup("以后的待办",pending.filter(task=>task.date>date),onEdit,"future","没有安排后续待办。"),
+   todoGroup("已完成",sorted.filter(task=>task.done),onEdit,"completed")
+ ])if(group)area.append(group);
+ return area;
+}
+function renderTodoPage(query){
+ const tasks=records.todo.filter(task=>[task.title,task.source,task.notes].join(" ").toLowerCase().includes(query));
+ $("#count").textContent=tasks.length+" 条";
+ $("#records").replaceChildren(todoList(tasks,task=>openTodoForm(task)));
+}
+function openToday(){
+ show("今日待办");
+ const body=document.createElement("div");body.className="modal-body";
+ body.append(todoList(records.todo,task=>openTodoForm(task,"",openToday)));
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ bar.append(button("新增待办",()=>openTodoForm(null,"",openToday)),button("进入应用",()=>dialog.close(),"button primary"));
+ $("#dialog-content").append(body,bar);
+}
+function todoFields(task,source,date){
+ return '<div class="form-error" role="alert"></div><div class="form-fields">'+
+   '<label class="field wide">事项 *<input name="title" required value="'+esc(task?.title)+'"></label>'+
+   '<label class="field">计划日期 *<input name="date" type="date" required value="'+esc(date)+'"></label>'+
+   (source?'<div class="meta">关联记录 '+esc(source)+'</div>':'')+
+   '<label class="field wide">备注<textarea name="notes">'+esc(task?.notes)+'</textarea></label></div>';
+}
+function openTodoForm(task=null,source="",returnTo=()=>dialog.close()){
+ show(task?"更新待办":"新增待办");
+ const form=document.createElement("form");
+ const linked=task?.source||source;
+ form.innerHTML='<div class="modal-body">'+todoFields(task,linked,task?.date||today())+
+   '</div><div class="modal-bar actions"><button type="button" class="button cancel-form">取消</button><button type="submit" class="button primary">保存</button></div>';
+ form.querySelector(".cancel-form").addEventListener("click",returnTo);
+ if(task)form.querySelector(".modal-bar").prepend(button("删除",async()=>{
+   if(!confirm("确定删除这条待办？"))return;
+   try{await persistRecords("todo",records.todo.filter(item=>item.id!==task.id));returnTo();}catch(error){notify(error);}
+ }));
+ bindSave(form,async data=>{
+   if(!data.title)throw new Error("请输入待办事项。");
+   await editRecord("todo",{id:task?.id||newRecordId(),source:linked,done:task?.done||false,...data});
+   returnTo();
+ });
+ $("#dialog-content").append(form);
+}
+function promptBeforeExit(){
+ const exit=$("#exit-dialog"),content=$("#exit-content");
+ if(exit.open)return;
+ const body=document.createElement("div");body.className="modal-body";
+ const label=document.createElement("p");label.className="meta";label.textContent="明日 "+tomorrow();body.append(label);
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ bar.append(button("继续使用",()=>exit.close()),button("直接退出",()=>runAction("exit",{})),
+   button("添加明日待办",()=>{
+     const form=document.createElement("form");
+     form.innerHTML='<div class="modal-body">'+todoFields(null,"",tomorrow())+
+       '</div><div class="modal-bar actions"><button type="button" class="button cancel-form">继续使用</button><button class="button primary" type="submit">保存并退出</button></div>';
+     form.querySelector(".cancel-form").addEventListener("click",()=>exit.close());
+     const date=form.querySelector('[name="date"]');
+     date.readOnly=true;
+     bindSave(form,async data=>{
+       if(!data.title)throw new Error("请输入待办事项。");
+       await editRecord("todo",{id:newRecordId(),done:false,...data});
+       await native("exit");
+     });
+     content.replaceChildren(form);form.querySelector('[name="title"]').focus();
+   },"button primary"));
+ content.replaceChildren(body,bar);exit.showModal();
+}
+function openExportPicker(kind){
+ show("选择导出内容");
+ const body=document.createElement("div");body.className="modal-body";
+ const note=document.createElement("p");note.className="meta";note.textContent="勾选要打包的记录。选中一条记录会包含它的附件及历史版本。";
+ const chooser=document.createElement("div");chooser.className="export-options";
+ const info=document.createElement("span");info.className="meta";info.setAttribute("aria-live","polite");
+ const selected=new Set();
+ let includePolicy=false;
+ const entries=[];
+ function addOption(id,name,meta,isPolicy=false){
+   const row=document.createElement("label");row.className="export-option";
+   const box=document.createElement("input");box.type="checkbox";box.dataset.id=id;
+   const caption=document.createElement("span");caption.innerHTML="<b>"+esc(name)+"</b><span class='meta'>"+esc(meta)+"</span>";
+   box.addEventListener("change",()=>{
+     if(isPolicy)includePolicy=box.checked;
+     else if(box.checked)selected.add(id);
+     else selected.delete(id);
+     update();
+   });
+   row.append(box,caption);chooser.append(row);entries.push(box);
+ }
+ const policy=policies[kind];
+ if(fileCount(policy?.files))addOption("",policy.title,fileCount(policy.files)+" 份文件",true);
+ for(const r of [...records[kind]].sort((a,b)=>(b.date||"").localeCompare(a.date||""))){
+   const qualifier=kind==="project"?(r.phase==="closure"?"结项":"申报"):r.stage;
+   addOption(r.id,r.title,[qualifier,r.date||r.graduation].filter(Boolean).join(" · "));
+ }
+ const selectAll=button("全选",()=>{
+   const wanted=!entries.every(box=>box.checked);
+   for(const box of entries){box.checked=wanted;box.dispatchEvent(new Event("change"));}
+ },"link-button");
+ const bar=document.createElement("div");bar.className="modal-bar actions";
+ const save=button("导出所选 ZIP",async()=>{
+   save.disabled=true;save.textContent="正在导出…";
+   try{
+     const destination=await native("moduleZip",{kind,selected:[...selected],includePolicy});
+     if(destination){dialog.close();notify("已导出："+destination);}
+   }catch(error){notify(error);}
+   finally{save.textContent="导出所选 ZIP";update();}
+ },"button primary");
+ function update(){
+   save.disabled=!selected.size&&!includePolicy;
+   info.textContent="已选 "+selected.size+" 条记录"+(includePolicy?"及管理规定":"");
+   selectAll.textContent=entries.length&&entries.every(box=>box.checked)?"取消全选":"全选";
+ }
+ const tools=document.createElement("div");tools.className="actions";tools.append(selectAll,info);
+ body.append(note,tools,chooser);bar.append(button("取消",()=>dialog.close()),save);
+ $("#dialog-content").append(body,bar);update();
+}
+function applyVisibility(keys){
+ hiddenModules=new Set(keys);
+ if(!mode||hiddenModules.has(mode)){
+   mode=Object.keys(modules).find(key=>!hiddenModules.has(key))||null;
+   $("#search").value="";
+ }
+ updateHeader();render();
+}
+async function openSettings(){
+ show("设置");
+ const body=document.createElement("div");body.className="modal-body";
+ const visibility=document.createElement("section");visibility.className="settings-group";
+ visibility.innerHTML='<h3>显示模块</h3><p class="meta">取消勾选会隐藏模块。该模块的记录和文件会保留。</p>';
+ const options=document.createElement("div");options.className="module-options";
+ for(const [key,module] of Object.entries(modules)){
+   const row=document.createElement("label");row.className="export-option";
+   const check=document.createElement("input");check.type="checkbox";check.value=key;check.checked=!hiddenModules.has(key);
+   const text=document.createElement("span");text.textContent=module.name;
+   row.append(check,text);options.append(row);
+ }
+ const message=document.createElement("span");message.className="meta";message.setAttribute("aria-live","polite");
+ const visibilityActions=document.createElement("div");visibilityActions.className="actions";
+ const apply=button("保存模块设置",async()=>{
+   apply.disabled=true;message.textContent="";
+   const hidden=[...options.querySelectorAll("input:not(:checked)")].map(input=>input.value);
+   try{applyVisibility(await native("moduleSettings",{hiddenModules:hidden}));message.textContent="已保存。";}
+   catch(error){message.textContent=error.message;}
+   finally{apply.disabled=false;}
+ });
+ visibilityActions.append(apply,message);
+ visibility.append(options,visibilityActions);
+ const storage=document.createElement("section");storage.className="settings-group";
+ storage.innerHTML="<h3>资料库保存位置</h3>";
+ const path=document.createElement("code");path.className="storage-path";path.textContent="正在读取…";
+ const note=document.createElement("p");note.className="meta";
+ note.textContent="可选择 D 盘或其他本地文件夹。应用会迁移记录、封面和附件，并保留旧目录作为备份。重开应用后，新资料会保存在新位置。";
+ storage.append(path,note);
+ const bar=document.createElement("div");bar.className="actions";
+ const change=button("选择文件夹并迁移",async()=>{
+   change.disabled=true;change.textContent="正在迁移…";
+   try{
+     const next=await native("storageMove");
+     if(next){
+       notify("资料已复制到新位置："+next+"\n\n旧库已保留。点击确定后应用会退出，请重新打开新版。");
+       await native("exit");
+     }
+   }catch(error){notify(error);}
+   finally{change.disabled=false;change.textContent="选择文件夹并迁移";}
+ },"button primary");
+ change.disabled=true;
+ bar.append(button("打开资料库",()=>runAction("folder",{})),change);
+ storage.append(bar);body.append(visibility,storage);
+ $("#dialog-content").append(body);
+ try{path.textContent=await native("storagePath");change.disabled=false;}
+ catch(error){path.textContent=error.message;}
+}
+$(".close").addEventListener("click",()=>dialog.close());
+dialog.addEventListener("close",()=>{if(returnFocus?.isConnected)returnFocus.focus();else ($("#page-actions button")||$("#settings")).focus();});
+for(const b of document.querySelectorAll(".nav-button")) b.addEventListener("click",()=>{mode=b.dataset.mode;$("#search").value="";updateHeader();render();});
+$("#search").addEventListener("input",render);
+$("#settings").addEventListener("click",openSettings);
+updateHeader();
+native("load").then(papers=>{
+  hiddenModules=new Set(Object.keys(modules).filter(key=>key!=="paper"));
+  setPapers(papers);
+}).catch(notify);
+</script></body></html>

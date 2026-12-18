@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+version=45.8.1
+zip="electron-v${version}-darwin-arm64.zip"
+base="https://github.com/electron/electron/releases/download/v${version}"
+mkdir -p build/stage dist
+curl --fail --location --retry 3 "$base/$zip" -o "build/$zip"
+curl --fail --location --retry 3 "$base/SHASUMS256.txt" -o build/SHASUMS256.txt
+(cd build && grep "  $zip$" SHASUMS256.txt | shasum -a 256 -c -)
+ditto -x -k "build/$zip" build/electron
+mv build/electron/Electron.app build/stage/YanSi.app
+bundle=build/stage/YanSi.app/Contents
+rm -f "$bundle/Resources/default_app.asar"
+mkdir -p "$bundle/Resources/app"
+cp app/{index.html,papers.html,package.json,preload.cjs,main.cjs,papers.cjs,smoke.cjs,publication-template.xlsx} "$bundle/Resources/app/"
+(cd "$bundle/Resources/app" && npm install --omit=dev --ignore-scripts --no-audit --no-fund)
+plist="$bundle/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleName YanSi' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName YanSi' "$plist" || /usr/libexec/PlistBuddy -c 'Add :CFBundleDisplayName string YanSi' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier io.github.bruceykx.yansi' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 2.0.0' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleVersion 2.0.0' "$plist"
+mkdir -p build/yansi.iconset
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" icon.png --out "build/yansi.iconset/icon_${size}x${size}.png" >/dev/null
+  double=$((size*2))
+  sips -z "$double" "$double" icon.png --out "build/yansi.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns build/yansi.iconset -o "$bundle/Resources/yansi.icns"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile yansi.icns' "$plist" || /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string yansi.icns' "$plist"
+codesign --force --deep --sign - build/stage/YanSi.app
+codesign --verify --deep --strict build/stage/YanSi.app
+file "$bundle/MacOS/Electron" | grep 'arm64'
+"$bundle/MacOS/Electron" --yansi-smoke
+ln -s /Applications build/stage/Applications
+hdiutil create -volname '研思 2.0' -srcfolder build/stage -ov -format UDZO dist/YanSi-2.0-mac-arm64.dmg
+shasum -a 256 dist/YanSi-2.0-mac-arm64.dmg > dist/YanSi-2.0-mac-arm64.dmg.sha256
