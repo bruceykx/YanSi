@@ -7,7 +7,7 @@ base="https://github.com/electron/electron/releases/download/v${version}"
 mkdir -p build/stage dist
 curl --fail --location --retry 3 "$base/$zip" -o "build/$zip"
 curl --fail --location --retry 3 "$base/SHASUMS256.txt" -o build/SHASUMS256.txt
-(cd build && grep "  $zip$" SHASUMS256.txt | shasum -a 256 -c -)
+(cd build && awk -v name="$zip" '{sub(/\r$/, "", $2)} $2 == name || $2 == "*" name {print $1 "  " name; found=1} END {if (!found) exit 1}' SHASUMS256.txt | shasum -a 256 -c -)
 ditto -x -k "build/$zip" build/electron
 mv build/electron/Electron.app build/stage/YanSi.app
 bundle=build/stage/YanSi.app/Contents
