@@ -1,0 +1,14 @@
+YanSi 2.1 reader third-party components
+
+PDF.js v5.4.624 — Mozilla and contributors, Apache-2.0.
+PaddleOCR.js v0.4.2 and PP-OCRv5 Mobile detector/recognizer — PaddlePaddle Authors, Apache-2.0.
+OpenCV.js — OpenCV contributors, distributed via @techstark/opencv-js, Apache-2.0.
+ONNX Runtime Web — Microsoft Corporation, MIT.
+
+The reader uses these components locally without a cloud OCR API. Corresponding source repositories:
+https://github.com/mozilla/pdf.js
+https://github.com/PaddlePaddle/PaddleOCR
+https://github.com/TechStark/opencv-js
+https://github.com/microsoft/onnxruntime
+
+Additional notices are included with the bundled PDF.js resource files.

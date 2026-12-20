@@ -1,4 +1,5 @@
 const fs=require('node:fs/promises');
+const PortablePaperTransfer=require('./portable-papers.cjs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {zipSync,unzipSync,strToU8,strFromU8}=require('fflate');
@@ -12,7 +13,7 @@ const fileEntries=node=>Object.entries(node.files??{}).flatMap(([category,files]
 const allFiles=papers=>papers.flatMap(p=>p.nodes.flatMap(fileEntries));
 const last=paper=>paper.nodes.at(-1);
 class PaperStore {
-  constructor(root,owner){this.root=path.join(root,'Papers');this.owner=owner;this.papers=[];this.staged=new Map();this.busy=false;}
+  constructor(root,owner){this.root=path.join(root,'Papers');this.owner=owner;this.papers=[];this.staged=new Map();this.busy=false;this.transfer=new PortablePaperTransfer(this.root);}
   async init(){
     await fs.mkdir(path.join(this.root,'covers'),{recursive:true});
     await fs.mkdir(path.join(this.root,'files'),{recursive:true});
@@ -168,9 +169,27 @@ class PaperStore {
   }
   async dispatch(req){
     if(this.busy)throw Error('上一项论文操作正在进行，请稍候。');
+    if(this.migrationLocked&&!req.action.startsWith('backup')&&!req.action.startsWith('restore')&&req.action!=='migrationUnlock')throw Error('数据迁移正在进行，请稍后重试。');
     this.busy=true;
     try{
       switch(req.action){
+        case 'migrationLock':this.migrationLocked=true;return true;
+        case 'migrationUnlock':this.migrationLocked=false;return true;
+        case 'backupCatalog':return await this.transfer.snapshot(this);
+        case 'backupRead':return await this.transfer.read(req.asset,req.offset,req.count);
+        case 'backupStart':await this.transfer.backupStart(req.token,req.size);return true;
+        case 'backupExportStart':{
+          const target=await this.saveTarget(path.basename(req.filename??'研思完整备份.zip'),'zip');
+          if(!target)return false;
+          await this.transfer.backupStart(req.token,req.size,target);return true;
+        }
+        case 'backupChunk':await this.transfer.backupChunk(req.token,req.offset,req.chunk);return true;
+        case 'backupFinish':return await this.transfer.backupFinish(req.token);
+        case 'backupCancel':await this.transfer.backupCancel(req.token);return true;
+        case 'restorePrepare':await this.transfer.prepare(req.token,req.records,req.assets);return true;
+        case 'restoreChunk':await this.transfer.chunk(req.token,req.asset,req.offset,req.chunk);return true;
+        case 'restoreSwap':await this.transfer.swap(req.token);this.papers=[];await this.init();return true;
+        case 'restoreRecover':await this.transfer.recover(req.token??'');this.papers=[];this.staged.clear();await this.init();return true;
         case 'load':return await this.list();
         case 'pick':return await this.select(req.category);
         case 'savePaper':return await this.savePaper(req);

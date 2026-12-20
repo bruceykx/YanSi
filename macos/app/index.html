@@ -29,6 +29,36 @@ dialog{width:min(500px,calc(100vw - 30px));padding:23px;border:1px solid #dce7e0
 .paper-frame{display:block;width:100%;height:calc(100dvh - 70px);border:0;background:var(--bg)}.main:has(.paper-frame:not([hidden])) .topbar .search{display:none}@media(max-width:480px){.paper-frame{height:calc(100dvh - 103px)}}
  .idea-notes{background:#fcfdfb}.idea-notes .section-title{margin-bottom:21px}.sticky-board{columns:220px 4;column-gap:16px}.sticky-note{--note:#fff2c9;--fold:#e8d496;--note-ink:#493c23;display:flex;flex-direction:column;position:relative;break-inside:avoid;margin:0 0 16px;border-radius:13px 4px 13px 13px;padding:15px 12px 8px 15px;background:var(--note);color:var(--note-ink);box-shadow:0 3px 9px #27352b12}.sticky-note::before{content:"";position:absolute;top:0;right:0;width:18px;height:18px;background:linear-gradient(225deg,#fcfdfb 49%,var(--fold) 50%);border-bottom-left-radius:4px}.sticky-note[data-tone="mint"]{--note:#e4f3e5;--fold:#c4dfca;--note-ink:#2d4934}.sticky-note[data-tone="peach"]{--note:#f9e8dc;--fold:#eacbbb;--note-ink:#563d34}.sticky-note[data-tone="blue"]{--note:#e6eff8;--fold:#c7dae9;--note-ink:#31495c}.sticky-note p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin:2px 5px 7px 0}.sticky-actions{display:flex;align-self:flex-end;gap:3px}.sticky-actions .iconbtn{width:30px;height:30px;color:inherit}.sticky-actions .iconbtn svg{width:15px;height:15px}.sticky-actions .iconbtn:hover{background:#ffffffa8}.sticky-actions [data-action=delete-note]:hover{color:#912640}.sticky-empty{max-width:280px;min-height:133px;display:flex;align-items:center;gap:12px;border:1px dashed #cbdacf;border-radius:13px;padding:18px;color:var(--muted);font-size:13px}.sticky-empty svg{color:var(--brand)}
 .startup-notice{padding:25px}.startup-notice .notice-body{font-size:15px;line-height:1.8;margin:12px 0 24px}.startup-notice .notice-body a{color:var(--brand);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}.startup-notice .dialog-actions{margin-top:0}
+
+.wall-view-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.tile-shell{position:relative;min-width:0;display:flex;border-radius:var(--radius)}.tile-shell.featured-shell{grid-column:span 2}.tile-shell>.tile{width:100%;height:100%;flex:1}.tile-shell .tile-meta{padding-right:72px}.tile-shell .tile-meta .arrow{display:none}.tile-shell:focus-within{outline:2px solid #8ab79d;outline-offset:2px}
+.wall-delete{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 9px;border:1px solid #e8c7c4;border-radius:9px;color:#a74845;background:#fff9f7;font-size:12px;font-weight:650;white-space:nowrap;min-height:30px;flex-shrink:0}
+.wall-delete svg{width:15px;height:15px}.wall-delete:hover,.wall-delete:focus-visible{background:#fde7e4;color:#9b3432;border-color:#d7a4a0}.tile-shell>.wall-delete{position:absolute;right:13px;bottom:13px;z-index:2}
+.idea-list{background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:grid}
+.idea-list-row{display:flex;align-items:center;gap:14px;padding:7px 13px;border-bottom:1px solid var(--line);min-width:0}.idea-list-row:last-child{border-bottom:0}.idea-list-row:hover{background:#f6faf7}
+.idea-row-open{display:grid;grid-template-columns:36px minmax(0,1fr) 82px 86px 86px 102px 16px;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:5px 0}
+.idea-row-open .tile-icon{width:35px;height:35px;border-radius:10px;color:#276449;background:#e1f0e5}.idea-row-open .tile-icon svg{width:19px;height:19px}
+.idea-row-open .status{justify-self:start;background:#edf5ef;color:#3e6a50}.idea-row-open .status[data-state="进行中"]{background:#dff0e5;color:#236847}.idea-row-open .status[data-state="已归档"]{background:#edf0ef;color:#596d61}
+.idea-row-title{min-width:0;display:grid;gap:3px}.idea-row-title strong,.idea-row-title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.idea-row-title strong{font-size:14px;color:var(--ink)}.idea-row-title small{font-size:11px;color:var(--muted)}.idea-row-count,.idea-row-date{font-size:12px;white-space:nowrap;color:var(--muted)}.idea-row-arrow{color:var(--brand)}.idea-row-arrow svg{width:15px;height:15px}
+.idea-list-row:focus-within{background:#edf6ef}.idea-list-add{display:flex;gap:8px;align-items:center;color:var(--brand);font-weight:650;padding:14px 18px;text-align:left}.idea-list-add:hover{background:#eaf5ee}.idea-list-add svg{width:18px;height:18px}
+@media(max-width:1000px){.idea-row-open{grid-template-columns:36px minmax(0,1fr) 72px 72px 72px 16px;gap:8px}.idea-row-date{display:none}}
+@media(max-width:680px){.wall-view-controls{justify-content:flex-start}.idea-row-open{grid-template-columns:32px minmax(0,1fr) 65px 15px;gap:7px}.idea-row-count{display:none}.idea-list-row{gap:7px;padding:6px 9px}.wall-delete{padding:6px;font-size:11px}.tile-shell>.wall-delete{right:9px;bottom:9px}.tile-shell .tile-meta{padding-right:58px}}
+@media(max-width:480px){.tile-shell .tile-meta{padding-bottom:25px;padding-right:0}.tile-shell>.wall-delete{bottom:7px;right:8px;min-height:25px}.idea-row-title small{display:none}.idea-row-open .status{font-size:10px;padding:4px}.idea-row-open .tile-icon{width:30px;height:30px}}
+
+
+.startup-notice{width:min(560px,calc(100vw - 30px))}
+.startup-notice .notice-body{margin:12px 0 17px;font-size:14px}
+.startup-features{background:#f0f7f2;border:1px solid #dce9df;border-radius:14px;padding:15px 17px;margin:0 0 18px}
+.startup-features h3{font-size:14px;color:var(--brand);margin-bottom:10px}
+.startup-features ul{list-style:none;display:grid;gap:11px;margin:0;padding:0}
+.startup-features li{display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;align-items:start}
+.startup-features li svg{width:19px;height:19px;color:var(--brand);margin-top:2px}
+.startup-features strong{font-size:13px;color:var(--ink);display:block;margin-bottom:3px}
+.startup-features p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.startup-notice .dialog-actions{justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.startup-skip{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
+.startup-skip input{width:16px;height:16px;accent-color:var(--brand);margin:0}
+
 </style>
 </head>
 <body>
@@ -53,10 +83,18 @@ dialog{width:min(500px,calc(100vw - 30px));padding:23px;border:1px solid #dce7e0
 </div>
 <input type="file" id="upload" multiple hidden>
 <dialog id="startup-notice" class="startup-notice" aria-labelledby="startup-title">
-  <form method="dialog">
-    <div class="dialog-head"><h2 id="startup-title">欢迎使用研思 2.0</h2><button class="iconbtn" aria-label="关闭" data-icon="close"></button></div>
+  <form method="dialog" id="startup-form">
+    <div class="dialog-head"><h2 id="startup-title">欢迎使用研思 2.1</h2><button class="iconbtn" aria-label="关闭" data-icon="close"></button></div>
     <p class="notice-body">本app免费为各位师友使用，可以通过（<a href="https://github.com/bruceykx/YanSi" id="github-download">https://github.com/bruceykx/YanSi</a>）下载最新版本。</p>
-    <div class="dialog-actions"><button class="btn primary" autofocus>开始使用</button></div>
+    <section class="startup-features" aria-label="新增功能">
+      <h3>2.1 版本新功能</h3>
+      <ul>
+        <li><span data-icon="book"></span><div><strong>内置 PDF 阅读器</strong><p>从思维导图点击文献即可阅读，支持多色高亮、备注、扫描件 OCR 和批注导出。</p></div></li>
+        <li><span data-icon="folder"></span><div><strong>完整数据备份与恢复</strong><p>在「文件位置」一键迁移思路磁贴、阅读笔记和论文资料，支持 Windows 与 Mac 互导。</p></div></li>
+        <li><span data-icon="list"></span><div><strong>思路墙列表视图</strong><p>磁贴与列表自由切换，直接在思路墙删除磁贴。</p></div></li>
+      </ul>
+    </section>
+    <div class="dialog-actions"><label class="startup-skip"><input type="checkbox" id="startup-skip"> 下次不再显示</label><button class="btn primary" type="submit" autofocus>开始使用</button></div>
   </form>
 </dialog>
 <dialog id="dialog"><form id="form"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="iconbtn" data-action="close" aria-label="关闭" data-icon="close"></button></div><div class="form-fields" id="fields"></div><div class="dialog-actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary" id="submit">保存</button></div></form></dialog>
@@ -178,6 +216,7 @@ async function init() {
       data=saved;
       if(saved.attachmentFormat===1) savedFileIds=new Set(saved.ideas.flatMap(idea=>idea.files.map(file=>file.id)));
     }
+    if(desktopBridge) await yansiPaperNative("restoreRecover",{token:saved?.restoreToken||""});
   } catch(error) {
     db?.close();
     db=undefined;
@@ -186,7 +225,7 @@ async function init() {
   }
   render();
 }
-async function persist(next) {
+async function persist(next,forceAttachments=false) {
   const additions=[];
   const ids=new Set();
   const metadata={...next,attachmentFormat:1,ideas:[]};
@@ -195,7 +234,7 @@ async function persist(next) {
     for(const {blob,...file} of idea.files) {
       ids.add(file.id);
       files.push({...file,mediaType:blob.type});
-      if(!savedFileIds.has(file.id)) {
+      if(forceAttachments || !savedFileIds.has(file.id)) {
         let bytes;
         try { bytes=await blob.arrayBuffer(); }
         catch { throw new Error('无法读取「'+file.name+'」的文件内容。'); }
@@ -215,25 +254,26 @@ async function persist(next) {
   });
   savedFileIds=ids;
 }
-function change(update) {
+function change(update,renderAfter=true) {
+  if(migrationBusy)return Promise.reject(new Error('数据迁移进行中，请稍候。'));
   const result=queue.then(async()=>{
     if(storageError) throw new Error('工作区存储不可用，无法保存修改。');
     const next=structuredClone(data);
     update(next);
     await persist(next);
     data=next;
-    render();
+    if(renderAfter)render();
   });
   queue=result.catch(()=>{});
   return result;
 }
-function updateIdea(id, update) {
+function updateIdea(id, update, renderAfter=true) {
   return change(state => {
     const idea=state.ideas.find(item => item.id===id);
     if (!idea) throw new Error('找不到该磁贴。');
     update(idea);
     idea.updated=Date.now();
-  });
+  },renderAfter);
 }
 let page='wall', current=null, tab='origin', groupFilter='', statusFilter='', order='recent';
 let pendingUpload, dialogTask, toastTimer, folderHandle, libraryId, draggedRef, workspacePath;
@@ -282,6 +322,7 @@ function notify(message) {
   toastTimer=setTimeout(() => { $('toast').hidden=true; },3800);
 }
 function render() {
+  queueMicrotask(installReadingExport);
   const previous = document.activeElement;
   const restore = $('screen').contains(previous);
   mapObserver?.disconnect();
@@ -319,21 +360,42 @@ function miniMap(idea) {
   const pos=groups.length===1?[50]:groups.length===2?[31,69]:[23,50,77];
   return '<div class="mini-map" aria-hidden="true"><svg viewBox="0 0 250 100" preserveAspectRatio="none">'+pos.map(y => '<path d="M 69 50 C 104 50 104 '+y+' 145 '+y+'" fill="none" stroke="#82bba0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>').join('')+'</svg><span class="root">文献脉络</span>'+groups.map((group,i)=>'<span class="branch" style="top:'+pos[i]+'%"><i></i>'+esc(group.slice(0,7))+'</span>').join('')+'</div>';
 }
+function wallDeleteButton(idea){
+  return '<button type="button" class="wall-delete" data-action="delete-idea" '+attr('id',idea.id)+' aria-label="'+esc('删除磁贴 '+idea.title)+'" title="'+esc('删除 '+idea.title)+'">'+icon('trash')+'<span>删除</span></button>';
+}
+function wallCounts(idea){
+  const materials=idea.files.filter(file=>file.section!=='refs').length;
+  return {materials,refs:idea.files.length-materials};
+}
+function wallListRow(idea){
+  const {materials,refs}=wallCounts(idea);
+  const date=new Date(idea.updated);
+  const updated=Number.isFinite(date.getTime())?date.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}):'';
+  return '<article class="idea-list-row"><button class="idea-row-open" data-action="open-idea" '+attr('id',idea.id)+' aria-label="'+esc('打开 '+idea.title)+'">'+
+    '<span class="tile-icon">'+icon(idea.symbol)+'</span><span class="idea-row-title"><strong>'+esc(idea.title)+'</strong><small>'+esc(idea.origin)+'</small></span>'+
+    '<span class="status" data-state="'+esc(idea.status)+'">'+esc(idea.status)+'</span><span class="idea-row-count">'+materials+' 份材料</span><span class="idea-row-count">'+refs+' 篇文献</span>'+
+    '<span class="idea-row-date">'+esc(updated)+'</span><span class="idea-row-arrow">'+icon('arrow')+'</span></button>'+wallDeleteButton(idea)+'</article>';
+}
+function wallTile(idea,featured){
+  const {materials,refs}=wallCounts(idea);
+  return '<article class="tile-shell'+(featured?' featured-shell':'')+'"><button class="tile '+idea.theme+(featured?' featured':'')+'" data-action="open-idea" '+attr('id',idea.id)+'><div class="tile-head"><span class="tile-icon">'+icon(idea.symbol)+'</span><span class="status">'+esc(idea.status)+'</span></div><h2>'+esc(idea.title)+'</h2><p>'+esc(idea.origin)+'</p>'+(featured?miniMap(idea):'')+
+      '<div class="tile-meta"><span>'+icon('folder')+materials+' 份材料</span><span>'+icon('book')+refs+' 篇文献</span></div></button>'+wallDeleteButton(idea)+'</article>';
+}
 function renderWall() {
-  const q=query();
+  const q=query(),mode=data.wallView==='list'?'list':'tiles';
   const ideas=data.ideas.filter(idea => (!statusFilter || idea.status===statusFilter) && (!q || [idea.title,idea.origin].some(v => v.toLowerCase().includes(q)) || idea.files.some(file => fileMatches(file,q))));
   ideas.sort((a,b) => order==='name'?a.title.localeCompare(b.title,'zh-CN'):b.updated-a.updated);
+  const filtered=q||statusFilter;
+  const emptyText=ideas.length===0&&filtered?empty('没有符合条件的磁贴。'):'';
+  const tiles=()=>'<div class="wall">'+ideas.map(idea=>wallTile(idea,idea.id===1&&!filtered&&idea===ideas[0]&&idea.groups.length)).join('')+emptyText+
+    (!filtered?'<button class="tile tile-new" data-action="new"><span class="tile-icon">'+icon('plus')+'</span><b>添加思路</b><small>记录一个新的研究问题</small></button>':'')+'</div>';
+  const list=()=>'<div class="idea-list">'+ideas.map(wallListRow).join('')+emptyText+
+    (!filtered?'<button class="idea-list-add" data-action="new">'+icon('plus')+' 添加思路</button>':'')+'</div>';
   return '<div class="heading"><div><h1>思路陈列墙</h1><p>从一个研究问题出发，把材料和文献放进同一张磁贴。</p></div>'+button('新建思路','plus','new','','primary')+'</div>'+
     '<div class="toolbar">'+segment([['','全部'],...statuses.map(status=>[status,status])],statusFilter,'filter','筛选思路状态')+
-    '<label class="sort">'+icon('sort')+'<select id="sort" aria-label="磁贴排序"><option value="recent" '+(order==='recent'?'selected':'')+'>最近更新</option><option value="name" '+(order==='name'?'selected':'')+'>按标题</option></select></label></div>'+
-    '<div class="wall">'+ideas.map(idea => {
-      const featured=idea.id===1 && !q && !statusFilter && idea===ideas[0] && idea.groups.length;
-      const materials=idea.files.filter(file => file.section!=='refs').length;
-      const refs=idea.files.length-materials;
-      return '<button class="tile '+idea.theme+(featured?' featured':'')+'" data-action="open-idea" '+attr('id',idea.id)+'><div class="tile-head"><span class="tile-icon">'+icon(idea.symbol)+'</span><span class="status">'+esc(idea.status)+'</span></div><h2>'+esc(idea.title)+'</h2><p>'+esc(idea.origin)+'</p>'+(featured?miniMap(idea):'')+
-      '<div class="tile-meta"><span>'+icon('folder')+materials+' 份材料</span><span>'+icon('book')+refs+' 篇文献</span><span class="arrow">'+icon('arrow')+'</span></div></button>';
-    }).join('')+(ideas.length===0 && (q || statusFilter)?empty('没有符合条件的磁贴。'):'')+
-    (!q&&!statusFilter?'<button class="tile tile-new" data-action="new"><span class="tile-icon">'+icon('plus')+'</span><b>添加思路</b><small>记录一个新的研究问题</small></button>':'')+'</div>';
+    '<div class="wall-view-controls">'+segment([['tiles','磁贴','grid'],['list','列表','list']],mode,'wall-view','思路显示方式')+
+    '<label class="sort">'+icon('sort')+'<select id="sort" aria-label="磁贴排序"><option value="recent" '+(order==='recent'?'selected':'')+'>最近更新</option><option value="name" '+(order==='name'?'selected':'')+'>按标题</option></select></label></div></div>'+
+    (mode==='list'?list():tiles());
 }
 function renderIdea(idea) {
   const section=sections[tab];
@@ -426,7 +488,7 @@ function renderLibrary() {
   if(!selected) return heading+'<section class="sheet">'+empty(q?'没有找到符合条件的文献。':'创建思路磁贴后，可以在这里按磁贴查看文献。')+'</section>';
   return heading+'<div class="library-layout"><nav class="sheet library-index" aria-label="按磁贴查看">'+
     '<h2>按磁贴查看</h2>'+visible.map(({idea,files})=>'<button class="collection" data-action="library-select" '+attr('id',idea.id)+' aria-pressed="'+(selected.idea===idea)+'">'+icon(idea.symbol)+'<span>'+esc(idea.title)+'</span><b>'+files.length+'</b></button>').join('')+'</nav>'+
-    '<section class="sheet"><div class="section-title"><div><h2>'+esc(selected.idea.title)+'</h2><p>'+selected.files.length+' 篇参考文献</p></div>'+'<div class="bar-actions">'+button('打开磁贴','arrow','open-ref-tab',attr('id',selected.idea.id))+button('上传文献','upload','upload-library',attr('id',selected.idea.id),'primary')+'</div>'+'</div>'+
+    '<section class="sheet"><div class="section-title"><div><h2>'+esc(selected.idea.title)+'</h2><p>'+selected.files.length+' 篇参考文献</p></div>'+'<div class="bar-actions">'+button('打开磁贴','arrow','open-ref-tab',attr('id',selected.idea.id))+button('上传文献','upload','upload-library',attr('id',selected.idea.id),'primary')+button('批注 Word','file','export-reading-docx',attr('id',selected.idea.id))+button('批注 TXT','file','export-reading-txt',attr('id',selected.idea.id))+button('批注 Excel','file','export-reading-xlsx',attr('id',selected.idea.id))+'</div>'+'</div>'+
     '<div class="list">'+(selected.files.map(file=>renderFile(selected.idea,file)).join('')||empty('这张磁贴暂无文献。打开磁贴即可上传。'))+'</div></section></div>';
 }
 function prettySize(size) {
@@ -446,6 +508,8 @@ function renderStorage() {
   return '<div class="heading"><div><h1>文件位置</h1><p>管理工作区目录和 ZIP 导出位置。</p></div></div>'+
   '<section class="sheet"><h2 class="storage-title">存储与导出</h2><div class="storage-row"><div><h3>工作区存储</h3>'+storage+'<p class="hint">'+usage+'</p></div>'+locationActions+'</div>'+
   '<div class="storage-row"><div><h3>ZIP 导出位置</h3><p class="hint storage-path">'+esc(folder)+'</p>'+(typeof window.showDirectoryPicker!=='function'?'<p class="hint">可在浏览器的下载设置中修改此位置。</p>':'<p class="hint">选择的文件夹在本次打开期间有效。</p>')+'</div><div class="bar-actions">'+((desktopBridge?.chooseExportFolder || typeof window.showDirectoryPicker==='function')?button('选择文件夹','folder','pick-folder'):'')+(folderHandle?button('使用下载位置','export','reset-folder'):'')+'</div></div></section>'+
+  (desktopBridge?'<section class="sheet"><h2 class="storage-title">全部数据备份与恢复</h2><div class="storage-row"><div><h3>跨电脑迁移</h3><p class="hint">支持 Windows 与 Mac 互相迁移，包含思路磁贴、文献和批注、灵感笔记、论文管理及相关附件。恢复前自动备份当前工作区。</p></div><div class="bar-actions">'+button('备份全部数据','export','backup-all','','primary')+button('恢复全部数据','upload','restore-all')+'</div></div></section>':'')+
+  '<section class="sheet"><div class="storage-row"><div><h3>版本说明</h3><p class="hint">再次查看研思 2.1 新功能，也可调整欢迎提示的显示设置。</p></div>'+button('查看版本说明','book','show-version-notice')+'</div></section>'+
   '<section class="sheet"><h2 class="storage-title">磁贴文件</h2>'+data.ideas.map(idea=>'<div class="storage-row"><div><h3>'+esc(idea.title)+'</h3><p class="hint">'+idea.files.length+' 个文件 · '+prettySize(idea.files.reduce((total,file)=>total+file.blob.size,0))+'</p></div>'+button('导出 ZIP','export','zip',attr('id',idea.id))+'</div>').join('')+'</section>';
 }
 const options=(values,selected) => values.map(([value,label]) => '<option value="'+esc(value)+'" '+(value===selected?'selected':'')+'>'+esc(label)+'</option>').join('');
@@ -536,10 +600,10 @@ function deleteCategory(idea,group) {
   },'删除分类');
 }
 function deleteIdea(idea) {
-  showForm('删除磁贴','<p class="hint">永久删除「'+esc(idea.title)+'」及其研究缘起、分类、备注和 '+idea.files.length+' 个文件副本？这项操作无法撤销。</p>',async()=>{
+  showForm('删除磁贴','<p class="hint">永久删除「'+esc(idea.title)+'」及其研究缘起、分类、灵感笔记、文献高亮和备注，以及 '+idea.files.length+' 个文件副本？这项操作无法撤销。</p>',async()=>{
     await change(state=>{state.ideas=state.ideas.filter(item=>item.id!==idea.id);});
     current=null;
-    navigate('wall');
+    if(page!=='wall')navigate('wall');
     notify('磁贴已删除。');
   },'删除磁贴');
 }
@@ -557,6 +621,7 @@ function refForm(idea,file) {
     });
 }
 function navigate(to) {
+  if(to==='papers'&&storageError){notify('工作区存储不可用，请重新打开研思。');return;}
   search.value='';
   page=to;
   render();
@@ -581,6 +646,42 @@ async function download(blob,name) {
   anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+let migrationBusy=false;
+async function withMigration(title,task){
+  if(migrationBusy)return;
+  if(storageError||!db)throw Error('工作区存储不可用。');
+  migrationBusy=true;
+  const dlg=document.createElement('dialog'),heading=document.createElement('h2'),status=document.createElement('p');
+  dlg.className='sheet';dlg.style.width='min(520px,90vw)';heading.textContent=title;status.textContent='正在读取工作区…';
+  dlg.append(heading,status);document.body.append(dlg);dlg.addEventListener('cancel',event=>event.preventDefault());dlg.showModal();
+  const preventClose=event=>{event.preventDefault();event.returnValue='';};
+  window.addEventListener('beforeunload',preventClose);
+  let locked=false;
+  try{await queue;await yansiPaperNative('migrationLock');locked=true;await task(message=>{status.textContent=message})}
+  catch(error){if(error.recoveryRequired)storageError=error;throw error}
+  finally{if(locked)await yansiPaperNative('migrationUnlock').catch(()=>{});window.removeEventListener('beforeunload',preventClose);dlg.close();dlg.remove();migrationBusy=false}
+}
+function pickWorkspaceBackup(){
+  return new Promise(resolve=>{const input=document.createElement('input');input.type='file';input.accept='.zip,application/zip';input.hidden=true;document.body.append(input);
+    const finish=()=>{const chosen=input.files?.[0];input.remove();resolve(chosen)};
+    input.addEventListener('change',finish,{once:true});input.addEventListener('cancel',finish,{once:true});input.click();
+  });
+}
+async function savePortableBackup(blob){
+  const token=crypto.randomUUID().replaceAll('-','');
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+  const name='研思完整备份-'+stamp+'.zip';
+  const accepted=await yansiPaperNative('backupExportStart',{token,size:blob.size,filename:name});
+  if(!accepted)return;
+  try{
+    for(let offset=0;offset<blob.size;offset+=384*1024){
+      const bytes=new Uint8Array(await blob.slice(offset,offset+384*1024).arrayBuffer());let str='';
+      for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));
+      await yansiPaperNative('backupChunk',{token,offset,chunk:btoa(str)});
+    }
+    const saved=await yansiPaperNative('backupFinish',{token});notify('完整备份已保存：'+saved);
+  }catch(error){await yansiPaperNative('backupCancel',{token}).catch(()=>{});throw error}
+}
 async function openFile(file) {
   if(desktopBridge?.fileAction) {
     try{await desktopBridge.fileAction('preview',file.name,new Uint8Array(await file.blob.arrayBuffer()));}
@@ -593,6 +694,31 @@ async function openFile(file) {
   const url=URL.createObjectURL(file.blob.slice(0,file.blob.size,preview));
   window.open(url,'_blank','noopener');
   setTimeout(()=>URL.revokeObjectURL(url),300000);
+}
+function installReadingExport(){
+  for(const workspace of document.querySelectorAll('.reference-workspace')){
+    const panel=workspace.querySelector('.reference-list');if(!panel||panel.querySelector('.reading-export'))continue;
+    const owner=page==='idea'?current:libraryId;
+    if(owner==null)continue;
+    const actions=document.createElement('div');actions.className='bar-actions reading-export';
+    for(const [fmt,title] of [['txt','批注 TXT'],['docx','批注 Word'],['xlsx','批注 Excel']]){
+      const el=document.createElement('button');el.className='btn';el.textContent=title;el.addEventListener('click',()=>{const idea=data.ideas.find(item=>item.id===owner);if(idea)readingExport(idea.files,fmt,idea.title+'-阅读批注').catch(error=>notify(error.message))});actions.append(el);
+    }
+    panel.append(actions);
+  }
+}
+async function readingExport(files,format,name) {
+  const {exportAnnotations}=await import('./reader/exports.mjs');
+  return exportAnnotations(files,format,makeZip,download,cleanName(name||'文献阅读批注'));
+}
+async function openReferenceReader(idea,file) {
+  const {openReader}=await import('./reader/reader.mjs');
+  return openReader({file,download,onClose:render,exportNotes:(files,format)=>readingExport(files,format,file.name.replace(/\.pdf$/i,'')+'-阅读批注'),
+    save:reader=>updateIdea(idea.id,item=>{
+      const target=item.files.find(entry=>entry.id===file.id);
+      if(!target)throw new Error('该参考文献已移除。');
+      target.reader=reader;
+    },false)});
 }
 const crcTable=Uint32Array.from({length:256},(_,i)=>{
   let value=i;
@@ -648,14 +774,16 @@ async function exportIdea(idea) {
     return result;
   }
   const files=idea.files.map(file=>({
-    name:file.name, section:sections[file.section], group:file.group, note:file.note, blob:file.blob,
+    name:file.name, section:sections[file.section], group:file.group, note:file.note, reader:file.reader, blob:file.blob,
     path:unique(sections[file.section]+'/'+(file.section==='refs'?cleanName(file.group)+'/':''),cleanName(file.name))
   }));
   const notes=idea.notes ?? [];
   const noteSummary=notes.length?'\n\n## 灵感笔记\n\n'+notes.map(note=>'- '+note.text.replace(/\r?\n/g,'\n  ')).join('\n'):'';
   const summary='# '+idea.title+'\n\n状态：'+idea.status+'\n\n## 研究缘起\n\n'+idea.origin+noteSummary+'\n\n## 文件清单\n\n'+files.map(file=>'- '+file.path+(file.note?'\n  备注：'+file.note.replace(/\r?\n/g,'\n  '):'')).join('\n');
-  const index={title:idea.title,groups:idea.groups,references:files.filter(file=>file.section==='参考文献').map(({name,path,group,note})=>({name,path,group,note}))};
-  const zip=await makeZip([['磁贴信息.md',new Blob([summary])],['文献索引.json',new Blob([JSON.stringify(index,null,2)])],...files.map(file=>[file.path,file.blob])]);
+  const index={title:idea.title,groups:idea.groups,references:files.filter(file=>file.section==='参考文献').map(({name,path,group,note,reader})=>({name,path,group,note,reader}))};
+  const {markdown}=await import('./reader/exports.mjs');
+  const annotations=idea.files.some(file=>file.reader?.annotations?.length)?[['阅读批注.md',new Blob([markdown(idea.files)])]]:[];
+  const zip=await makeZip([...annotations,['磁贴信息.md',new Blob([summary])],['文献索引.json',new Blob([JSON.stringify(index,null,2)])],...files.map(file=>[file.path,file.blob])]);
   if(desktopBridge?.fileAction) {
     const target=await desktopBridge.fileAction('zip',name,new Uint8Array(await zip.arrayBuffer()));
     if(target)notify('ZIP 已保存。');
@@ -694,12 +822,13 @@ document.addEventListener('click',async event => {
   try {
     switch(action) {
       case 'filter': statusFilter=value; render(); break;
+      case 'wall-view': if(value==='tiles'||value==='list') await change(state=>{state.wallView=value;}); break;
       case 'tab': tab=value; groupFilter=''; render(); break;
       case 'group-filter': groupFilter=value; render(); break;
       case 'map-group': groupFilter=value; render(); break;
       case 'new': ideaForm(); break;
       case 'edit-idea': ideaForm(idea); break;
-      case 'delete-idea': deleteIdea(idea); break;
+      case 'delete-idea': if(idea) deleteIdea(idea); break;
       case 'library-select': libraryId=id; render(); break;
       case 'open-ref-tab': if(idea) {openIdea(idea.id); tab='refs'; render();} break;
       case 'open-idea': if(idea) openIdea(idea.id); break;
@@ -707,6 +836,9 @@ document.addEventListener('click',async event => {
       case 'close': if(!$('submit').disabled) $('dialog').close(); break;
       case 'upload-library': beginUpload(idea.id,'refs'); break;
       case 'upload': beginUpload(idea.id,tab,group || groupFilter); break;
+      case 'export-reading-txt': if(idea) await readingExport(idea.files,'txt',idea.title+'-阅读批注'); break;
+      case 'export-reading-docx': if(idea) await readingExport(idea.files,'docx',idea.title+'-阅读批注'); break;
+      case 'export-reading-xlsx': if(idea) await readingExport(idea.files,'xlsx',idea.title+'-阅读批注'); break;
       case 'add-note': noteForm(idea); break;
       case 'edit-note': noteForm(idea,value); break;
       case 'delete-note': deleteNote(idea,value); break;
@@ -714,7 +846,7 @@ document.addEventListener('click',async event => {
       case 'rename-group': categoryForm(idea,value); break;
       case 'delete-group': deleteCategory(idea,value); break;
       case 'edit-ref': if(file) refForm(idea,file); break;
-      case 'open-file': if(file) openFile(file); break;
+      case 'open-file': if(file) { if(file.section==='refs' && /\.pdf$/i.test(file.name)) await openReferenceReader(idea,file); else openFile(file); } break;
       case 'download-file': if(file) download(file.blob,file.name); break;
       case 'delete-file':
         if(file) showForm('移除文件','<p class="hint">确定从磁贴中移除「'+esc(file.name)+'」？</p>',async()=>{
@@ -728,6 +860,33 @@ document.addEventListener('click',async event => {
           try { await exportIdea(idea); } finally { target.disabled=false; }
         }
         break;
+      case 'show-version-notice': showStartupNotice(); break;
+      case 'backup-all':
+        await withMigration('备份全部数据',async progress=>{
+          const kit=await import('./reader/backup.mjs');
+          const backup=await kit.createBackup({state:data,call:yansiPaperNative,progress});
+          await savePortableBackup(backup);
+        });break;
+      case 'restore-all': {
+        const selected=await pickWorkspaceBackup();if(!selected)break;
+        await withMigration('恢复全部数据',async progress=>{
+          const kit=await import('./reader/backup.mjs');
+          const plan=await kit.inspectBackup(selected,progress);
+          const proceed=confirm('备份包含 '+plan.workspace.ideas.length+' 张思路磁贴、'+plan.papers.records.length+' 篇论文。恢复将替换当前工作区。研思会先自动保存恢复前的完整备份。继续恢复？');
+          if(!proceed)return;
+          progress('正在备份当前工作区…');
+          const original=await kit.createBackup({state:data,call:yansiPaperNative,progress});
+          const protectedPath=await kit.preserveBackup(yansiPaperNative,original);
+          progress('已保留恢复前备份，正在导入…');
+          const token=crypto.randomUUID().replaceAll('-','');
+          await kit.restoreBackup({plan,call:yansiPaperNative,token,progress,replace:async next=>{
+            // A restored file can have the same ID as an existing file but different contents.
+            await persist(next,true);data=next;
+          }});
+          current=null;libraryId=undefined;groupFilter='';$('paper-frame').removeAttribute('src');
+          render();notify('全部数据已恢复。恢复前备份：'+protectedPath);
+        });break;
+      }
       case 'workspace-open':
       case 'workspace-pick':
         await queue;
@@ -840,8 +999,36 @@ document.addEventListener('change',event=>{ if(event.target.id==='sort') { order
 document.addEventListener('keydown',event=>{
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!$('dialog').open) {event.preventDefault(); search.focus();}
 });
+const STARTUP_NOTICE_VERSION='2.1';
+function showStartupNotice(){
+  $('startup-skip').checked=data.startupNoticeDismissedVersion===STARTUP_NOTICE_VERSION;
+  if(!$('startup-notice').open)$('startup-notice').showModal();
+}
+let dismissingStartup=false;
+async function dismissStartupNotice(){
+  if(dismissingStartup)return;
+  dismissingStartup=true;
+  const hide=$('startup-skip').checked;
+  try{
+    if(hide!==(data.startupNoticeDismissedVersion===STARTUP_NOTICE_VERSION)){
+      await change(state=>{
+        if(hide)state.startupNoticeDismissedVersion=STARTUP_NOTICE_VERSION;
+        else delete state.startupNoticeDismissedVersion;
+      });
+    }
+  }catch(error){notify('欢迎提示偏好保存失败：'+error.message)}
+  finally{$('startup-notice').close();dismissingStartup=false;}
+}
+$('startup-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  void dismissStartupNotice();
+});
+$('startup-notice').addEventListener('cancel',event=>{
+  event.preventDefault();
+  void dismissStartupNotice();
+});
 init().then(()=>{
-  $('startup-notice').showModal();
+  if(data.startupNoticeDismissedVersion!==STARTUP_NOTICE_VERSION)showStartupNotice();
 });
 </script>
 </body>

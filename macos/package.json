@@ -1,0 +1,10 @@
+{
+  "name": "yansi-reader-dev",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "5.4.624",
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "esbuild": "0.25.12"
+  }
+}

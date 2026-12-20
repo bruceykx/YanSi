@@ -63,7 +63,7 @@ function start(){
     if(url===home)return;event.preventDefault();if(url===github)shell.openExternal(github);
   });
   window.webContents.setWindowOpenHandler(({url})=>url.startsWith('blob:app://yansi/')?{action:'allow',overrideBrowserWindowOptions:{webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,plugins:true}}}:{action:'deny'});
-  window.on('close',event=>{if(papers.busy){event.preventDefault();reply('workspace-error:论文管理正在保存或导出，请稍后关闭。');}});
+  window.on('close',event=>{if(papers.busy||papers.migrationLocked){event.preventDefault();reply('workspace-error:论文管理正在保存或导出，请稍后关闭。');}});
   window.on('closed',()=>{window=null;});
   papers.owner=window;
   window.webContents.on('did-finish-load',()=>{if(relocationError){reply('workspace-error:'+relocationError);relocationError=null;}});
@@ -118,6 +118,14 @@ app.whenReady().then(async()=>{
     if(url.hostname!=='yansi')return new Response('Forbidden',{status:403});
     const file=url.pathname;
     if(['/index.html','/papers.html'].includes(file))return net.fetch(pathToFileURL(path.join(__dirname,file.slice(1))).href);
+    if(/^\/reader\/[a-zA-Z0-9_./-]+$/.test(file) && !file.split('/').includes('..')){
+      const type={'.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.wasm':'application/wasm','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8'}[path.extname(file)];
+      return net.fetch(pathToFileURL(path.join(__dirname,file.slice(1))).href).then(response=>{
+        if(!type)return response;
+        const headers=new Headers(response.headers);headers.set('Content-Type',type);
+        return new Response(response.body,{status:response.status,headers});
+      });
+    }
     if(/^\/covers\/(?:manuscript-)?[a-f0-9]{32}\.png$/.test(file))return net.fetch(pathToFileURL(path.join(profile,'Papers',file.slice(1))).href);
     return new Response('Not found',{status:404});
   });

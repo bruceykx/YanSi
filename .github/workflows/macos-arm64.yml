@@ -1,9 +1,11 @@
-name: Build and release YanSi for Mac ARM
+name: Build and release YanSi 2.1 for Mac ARM
 on:
   push:
     branches: [main]
     paths:
       - 'macos/**'
+      - 'YanSi-2.1.exe'
+      - 'RELEASE-2.1.md'
       - '.github/workflows/macos-arm64.yml'
   workflow_dispatch:
 permissions:
@@ -22,13 +24,16 @@ jobs:
           node-version: '24'
       - name: Build and validate Apple Silicon DMG
         run: bash macos/build.sh
-      - name: Publish GitHub release with DMG
+      - name: Publish GitHub release with Windows EXE and Mac DMG
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="macos-arm64-${GITHUB_SHA:0:12}"
+          tag="v2.1.0"
+          shasum -a 256 YanSi-2.1.exe > YanSi-2.1.exe.sha256
+          assets=(YanSi-2.1.exe YanSi-2.1.exe.sha256 macos/dist/YanSi-2.1-mac-arm64.dmg macos/dist/YanSi-2.1-mac-arm64.dmg.sha256)
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" macos/dist/YanSi-2.0-mac-arm64.dmg macos/dist/YanSi-2.0-mac-arm64.dmg.sha256 --clobber
+            gh release upload "$tag" "${assets[@]}" --clobber
+            gh release edit "$tag" --title "研思 2.1 · Windows / Apple Silicon" --notes-file RELEASE-2.1.md --latest
           else
-            gh release create "$tag" macos/dist/YanSi-2.0-mac-arm64.dmg macos/dist/YanSi-2.0-mac-arm64.dmg.sha256 --target "$GITHUB_SHA" --title "研思 2.0 · Mac Apple Silicon" --notes "Apple Silicon (arm64) only. Ad-hoc signed; not Apple notarized." --latest
+            gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "研思 2.1 · Windows / Apple Silicon" --notes-file RELEASE-2.1.md --latest
           fi
