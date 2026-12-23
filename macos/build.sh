@@ -17,7 +17,7 @@ mv build/electron/Electron.app build/stage/YanSi.app
 bundle=build/stage/YanSi.app/Contents
 rm -f "$bundle/Resources/default_app.asar"
 mkdir -p "$bundle/Resources/app"
-cp app/{index.html,papers.html,package.json,preload.cjs,main.cjs,papers.cjs,portable-papers.cjs,smoke.cjs,smoke-scan.pdf,publication-template.xlsx} "$bundle/Resources/app/"
+cp app/{index.html,papers.html,package.json,preload.cjs,main.cjs,papers.cjs,portable-papers.cjs,smoke.cjs,smoke-scan.pdf,smoke-draft.docx,publication-template.xlsx} "$bundle/Resources/app/"
 cp -R reader "$bundle/Resources/app/reader"
 (cd "$bundle/Resources/app" && npm install --omit=dev --ignore-scripts --no-audit --no-fund)
 plist="$bundle/Info.plist"

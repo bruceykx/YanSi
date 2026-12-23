@@ -83,6 +83,18 @@ async function nativeWrite(call,action,asset,blob,token){
   await call(action,{token,asset,offset,chunk:bytes64(bytes)});
  }
 }
+export async function readDraftFiles(drafts,call){
+ const managed=drafts.filter(d=>d.managed);
+ if(!managed.length)return [];
+ const catalog=await call('backupCatalog',{drafts:managed});
+ const files=[];
+ for(const draft of managed){
+  const asset=catalog.assets.find(a=>a.kind==='draft'&&a.id===draft.id);
+  if(!asset)throw Error('找不到初稿文件：'+draft.name);
+  files.push([draft,await nativeRead(call,asset)]);
+ }
+ return files;
+}
 export async function createBackup({state,call,progress=()=>{}}){
  const entries=[],files=[];
  const add=async(path,blob)=>{const {sha256,crc}=await fingerprint(blob);files.push({path,size:blob.size,sha256});entries.push([path,blob,crc]);};
@@ -94,7 +106,8 @@ export async function createBackup({state,call,progress=()=>{}}){
    const path='ideas/'+(++i)+'.bin';await add(path,blob);row.files.push({...metadata,mediaType:blob.type,path});
   }
  }
- const papers=await call('backupCatalog');
+ const drafts=state.ideas.flatMap(idea=>(idea.drafts??[]).filter(d=>d.managed));
+ const papers=await call('backupCatalog',{drafts});
  for(const asset of papers.assets){
   progress('正在备份论文附件…');
   await add('papers/'+asset.key+'.bin',await nativeRead(call,asset));
@@ -155,11 +168,11 @@ function validatePapers(papers,entries){
  assert(object(papers)&&Array.isArray(papers.records)&&Array.isArray(papers.assets),'论文数据结构无效。');
  const assets=new Map(),used=new Set(),ids=new Set(),nodes=new Set(),names=new Map();
  for(const a of papers.assets){
-  assert(object(a)&&safeId.test(a.key)&&!assets.has(a.key)&&['attachment','cover'].includes(a.kind)&&Number.isSafeInteger(a.size)&&a.size>=0,'论文附件索引无效。');
+  assert(object(a)&&safeId.test(a.key)&&!assets.has(a.key)&&['attachment','cover','draft'].includes(a.kind)&&Number.isSafeInteger(a.size)&&a.size>=0,'论文附件索引无效。');
   assert(entries.get('papers/'+a.key+'.bin')?.size===a.size,'论文附件缺失。');
-  if(a.kind==='attachment')assert(safeId.test(a.id)&&typeof a.name==='string'&&a.name.length>0,'论文附件标识无效。');
+  if(a.kind==='attachment'||a.kind==='draft')assert(safeId.test(a.id)&&typeof a.name==='string'&&a.name.length>0,'论文附件标识无效。');
   if(a.kind==='cover')assert(/^(manuscript-)?[a-f0-9]{32}\.png$/.test(a.name),'论文封面标识无效。');
-  assert(!names.has(a.kind==='cover'?a.name:a.id),'论文附件重复。');names.set(a.kind==='cover'?a.name:a.id,a);assets.set(a.key,a);
+  const key=a.kind==='draft'?'draft:'+a.id:a.kind==='cover'?a.name:a.id;assert(!names.has(key),'论文附件重复。');names.set(key,a);assets.set(a.key,a);
  }
  const categories=['手稿','数据包','Cover Letter','审稿意见','返修回复','补充材料','其他','见刊 PDF'];
  const stages=['待投稿','在审','返修','拒绝','待转投','已录用','已发表'];
@@ -178,7 +191,7 @@ function validatePapers(papers,entries){
  }
  for(const a of assets.values()){
   if(a.kind==='attachment'){assert(used.has(a.key),'存在没有关联的论文附件。');a.name=portableName(a.name)}
-  else assert(a.name.startsWith('manuscript-')?ids.has(a.name.slice(11,-4)):nodes.has(a.name.slice(0,-4)),'封面没有对应论文。');
+  else if(a.kind==='cover')assert(a.name.startsWith('manuscript-')?ids.has(a.name.slice(11,-4)):nodes.has(a.name.slice(0,-4)),'封面没有对应论文。');
  }
 }
 export async function inspectBackup(blob,progress=()=>{}){
@@ -205,6 +218,14 @@ export async function inspectBackup(blob,progress=()=>{}){
  }
  assert([...entries.keys()].filter(name=>name.startsWith('ideas/')).length===paths.size,'存在未关联的磁贴附件。');
  validatePapers(papers,entries);
+ const drafts=new Map(papers.assets.filter(a=>a.kind==='draft').map(a=>[a.id,a]));
+ for(const idea of workspace.ideas)for(const draft of idea.drafts??[]){
+  if(!draft.managed)continue;
+  const a=drafts.get(draft.id);
+  assert(a&&a.name===draft.name&&/\.(docx|doc)$/i.test(a.name),'初稿文件关联无效。');
+  a.name=portableName(a.name);draft.name=a.name;drafts.delete(draft.id);
+ }
+ assert(drafts.size===0,'存在未关联的初稿文件。');
  assert([...entries.keys()].filter(name=>name.startsWith('papers/')).length===papers.assets.length,'存在未关联的论文附件。');
  return {workspace,papers,entries,created:manifest.created};
 }

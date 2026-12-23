@@ -167,6 +167,19 @@ class PaperStore {
     contents[sheet]=strToU8(original.replace(rows.at(-1)[0],cells));
     await fs.writeFile(target,zipSync(contents));return target;
   }
+  async importDraft(source){
+    if(typeof source!=='string'||!path.isAbsolute(source)||!['.docx','.doc'].includes(path.extname(source).toLowerCase()))throw Error('请选择本机 Word 文档。');
+    try{if(!(await fs.stat(source)).isFile())throw Error('not file')}catch{throw Error('找不到原手稿，请使用「替换手稿」重新上传。')}
+    const id=uid(),name=safe(path.basename(source)),target=this.transfer.assetPath(this.root,{kind:'draft',id,name});
+    await fs.mkdir(path.dirname(target),{recursive:true});
+    await fs.copyFile(source,target);
+    return {id,name,managed:true};
+  }
+  async deleteDraft(id,name){
+    const file=this.transfer.assetPath(this.root,{kind:'draft',id,name});
+    await fs.rm(file,{force:true});
+    try{await fs.rmdir(path.dirname(file))}catch(error){if(!['ENOENT','ENOTEMPTY'].includes(error.code))throw error}
+  }
   async dispatch(req){
     if(this.busy)throw Error('上一项论文操作正在进行，请稍候。');
     if(this.migrationLocked&&!req.action.startsWith('backup')&&!req.action.startsWith('restore')&&req.action!=='migrationUnlock')throw Error('数据迁移正在进行，请稍后重试。');
@@ -175,7 +188,7 @@ class PaperStore {
       switch(req.action){
         case 'migrationLock':this.migrationLocked=true;return true;
         case 'migrationUnlock':this.migrationLocked=false;return true;
-        case 'backupCatalog':return await this.transfer.snapshot(this);
+        case 'backupCatalog':return await this.transfer.snapshot(this,req.drafts);
         case 'backupRead':return await this.transfer.read(req.asset,req.offset,req.count);
         case 'backupStart':await this.transfer.backupStart(req.token,req.size);return true;
         case 'backupExportStart':{
@@ -190,6 +203,20 @@ class PaperStore {
         case 'restoreChunk':await this.transfer.chunk(req.token,req.asset,req.offset,req.chunk);return true;
         case 'restoreSwap':await this.transfer.swap(req.token);this.papers=[];await this.init();return true;
         case 'restoreRecover':await this.transfer.recover(req.token??'');this.papers=[];this.staged.clear();await this.init();return true;
+        case 'draftPick':{
+          const picked=await dialog.showOpenDialog(this.owner,{title:'选择 Word 手稿',properties:req.single?['openFile']:['openFile','multiSelections'],filters:[{name:'Word 文档',extensions:['docx','doc']}]});
+          if(picked.canceled)return [];
+          const imported=[];
+          try{for(const file of picked.filePaths)imported.push(await this.importDraft(file));return imported}
+          catch(e){for(const item of imported)await this.deleteDraft(item.id,item.name).catch(()=>{});throw e}
+        }
+        case 'draftImportLegacy':return await this.importDraft(req.draftPath);
+        case 'draftOpen':{
+          const file=this.transfer.assetPath(this.root,{kind:'draft',id:req.id,name:req.filename});
+          try{if(!(await fs.stat(file)).isFile())throw Error('not file')}catch{throw Error('找不到手稿副本，请从备份恢复或替换手稿。')}
+          const error=await shell.openPath(file);if(error)throw Error(error);return true;
+        }
+        case 'draftDelete':await this.deleteDraft(req.id,req.filename);return true;
         case 'load':return await this.list();
         case 'pick':return await this.select(req.category);
         case 'savePaper':return await this.savePaper(req);

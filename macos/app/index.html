@@ -59,6 +59,12 @@ dialog{width:min(500px,calc(100vw - 30px));padding:23px;border:1px solid #dce7e0
 .startup-skip{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
 .startup-skip input{width:16px;height:16px;accent-color:var(--brand);margin:0}
 
+
+.draft-list{display:grid;gap:10px}.draft-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border:1px solid #dce8df;border-radius:12px;background:#f6faf7;min-width:0}
+.draft-open{display:flex;gap:12px;align-items:center;text-align:left;flex:1;min-width:0}.draft-open .filetype{flex-shrink:0}.draft-info{min-width:0;display:grid;gap:5px}.draft-info strong{font-size:14px;overflow-wrap:anywhere}.draft-info small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.draft-open:hover strong{color:var(--brand)}
+.draft-row .bar-actions{flex-shrink:0}.draft-empty{text-align:center;display:grid;justify-items:center;gap:10px;padding:35px 15px;border:1px dashed #c6d9cd;border-radius:13px;color:#466757}.draft-empty svg{width:29px;height:29px;color:var(--brand)}.draft-empty p{font-size:12px;color:var(--muted)}.draft-footnote{padding-top:12px}
+@media(max-width:700px){.draft-row{flex-wrap:wrap}.draft-open{flex-basis:100%}.draft-row .bar-actions{margin-left:auto}}
+
 </style>
 </head>
 <body>
@@ -89,6 +95,7 @@ dialog{width:min(500px,calc(100vw - 30px));padding:23px;border:1px solid #dce7e0
     <section class="startup-features" aria-label="新增功能">
       <h3>2.1 版本新功能</h3>
       <ul>
+        <li><span data-icon="file"></span><div><strong>初稿写作</strong><p>进行中的思路可上传本机 Word 手稿，并持续编辑工作区内的副本。</p></div></li>
         <li><span data-icon="book"></span><div><strong>内置 PDF 阅读器</strong><p>从思维导图点击文献即可阅读，支持多色高亮、备注、扫描件 OCR 和批注导出。</p></div></li>
         <li><span data-icon="folder"></span><div><strong>完整数据备份与恢复</strong><p>在「文件位置」一键迁移思路磁贴、阅读笔记和论文资料，支持 Windows 与 Mac 互导。</p></div></li>
         <li><span data-icon="list"></span><div><strong>思路墙列表视图</strong><p>磁贴与列表自由切换，直接在思路墙删除磁贴。</p></div></li>
@@ -300,7 +307,7 @@ if(desktopBridge) {
       else pending.resolve(reply.result);
     } else if(message.startsWith('workspace-location:')) {
       workspacePath=message.slice('workspace-location:'.length);
-      if(page==='storage') render();
+      if(page==='storage'||(page==='idea'&&tab==='drafts')) render();
     } else if(message.startsWith('workspace-error:')) {
       notify(message.slice('workspace-error:'.length));
     }
@@ -398,17 +405,67 @@ function renderWall() {
     (mode==='list'?list():tiles());
 }
 function renderIdea(idea) {
-  const section=sections[tab];
+  const availableSections=idea.status==='进行中'?{...sections,drafts:'初稿写作'}:sections;
+  if(!Object.hasOwn(availableSections,tab))tab='origin';
+  const section=availableSections[tab];
   const files=idea.files.filter(file => file.section===tab);
   const tools=tab==='refs'?button('新建分类','folder','add-group'):'';
   return '<button class="back" data-action="back">'+icon('back')+'思路陈列墙</button><div class="heading workhead"><div><h1>'+esc(idea.title)+'</h1><p>'+esc(idea.status)+'</p></div><div class="actions">'+
     glyph('删除磁贴','trash','delete-idea')+button('编辑磁贴','edit','edit-idea')+button('导出 ZIP','export','zip',attr('id',idea.id),'primary')+'</div></div>'+
-    '<div class="toolbar">'+segment(Object.entries(sections),tab,'tab','磁贴内容')+'</div>'+
-    (tab==='notes'?renderNotes(idea):'<section class="sheet"><div class="section-title"><div><h2>'+section+'</h2><p>'+({origin:'记录研究问题、观察与动机。',support:'集中存放数据集、研究报告和其他支持文件。',refs:'添加文件、撰写备注，并按研究主题归类。'}[tab])+'</p></div><div class="bar-actions">'+tools+button(tab==='origin'?'添加附件':tab==='support'?'添加材料':'上传文献','upload','upload','','primary')+'</div></div>'+
+    '<div class="toolbar">'+segment(Object.entries(availableSections),tab,'tab','磁贴内容')+'</div>'+
+    (tab==='drafts'?renderDrafts(idea):tab==='notes'?renderNotes(idea):'<section class="sheet"><div class="section-title"><div><h2>'+section+'</h2><p>'+({origin:'记录研究问题、观察与动机。',support:'集中存放数据集、研究报告和其他支持文件。',refs:'添加文件、撰写备注，并按研究主题归类。'}[tab])+'</p></div><div class="bar-actions">'+tools+button(tab==='origin'?'添加附件':tab==='support'?'添加材料':'上传文献','upload','upload','','primary')+'</div></div>'+
     (tab==='origin'?'<p class="origin">'+esc(idea.origin)+'</p>':'')+
     (tab==='refs'?renderReferenceWorkspace(idea,files):
       '<div class="list">'+(files.map(file=>renderFile(idea,file)).join('')||
         empty(tab==='origin'?'暂无缘起附件。':'上传第一份数据集或研究报告。'))+'</div>')+'</section>');
+}
+function draftDisplayPath(draft){
+  if(!draft.managed)return draft.path||'旧版手稿，待导入';
+  const separator=workspacePath?.includes('\\')?'\\':'/';
+  return [workspacePath||'当前工作区','Papers','Drafts',draft.id,draft.name].join(separator);
+}
+function renderDrafts(idea){
+  const drafts=idea.drafts??[];
+  return '<section class="sheet"><div class="section-title"><div><h2>初稿写作</h2><p>上传 Word 手稿后，研思会在工作区保留独立副本。点击打开即可继续编辑。</p></div>'+button('上传 Word 文档','plus','draft-add','','primary')+'</div>'+
+    '<div class="draft-list">'+(drafts.length?drafts.map(draft=>'<article class="draft-row">'+
+    '<button class="draft-open" data-action="draft-open" '+attr('value',draft.id)+' title="'+esc(draftDisplayPath(draft))+'"><span class="filetype">'+icon('file')+'</span><span class="draft-info"><strong>'+esc(draft.name)+'</strong><small>'+esc(draftDisplayPath(draft))+'</small></span></button>'+
+    '<div class="bar-actions">'+button(draft.managed?'打开':'导入并打开','arrow','draft-open',attr('value',draft.id),'primary')+button('替换手稿','edit','draft-relink',attr('value',draft.id))+glyph('删除手稿','trash','draft-remove',attr('value',draft.id))+'</div></article>').join(''):
+    '<div class="draft-empty">'+icon('file')+'<strong>上传第一份 Word 手稿</strong><p>支持 .docx 和 .doc。上传后可以删除外部原件。</p></div>')+'</div>'+
+    '<p class="hint draft-footnote">默认应用打开和保存的是工作区内的副本。完整备份及磁贴 ZIP 均包含手稿文件。</p></section>';
+}
+async function discardDraft(draft){
+  if(draft?.managed)await yansiPaperNative('draftDelete',{id:draft.id,filename:draft.name});
+}
+async function applyDrafts(idea,chosen,existing){
+  try{
+    await updateIdea(idea.id,item=>{
+      if(item.status!=='进行中')throw Error('只有进行中的思路可以上传初稿。');
+      const drafts=item.drafts??=[];
+      if(existing){const index=drafts.findIndex(d=>d.id===existing.id);if(index<0)throw Error('找不到原手稿。');drafts.splice(index,1,chosen[0]);}
+      else drafts.push(...chosen);
+    });
+  }catch(e){for(const draft of chosen)await discardDraft(draft).catch(()=>{});throw e}
+  if(existing)await discardDraft(existing).catch(()=>notify('旧副本暂未清理，新的手稿已保存。'));
+}
+async function chooseDraft(idea,existing){
+  const chosen=await yansiPaperNative('draftPick',{single:!!existing});
+  if(!Array.isArray(chosen)||!chosen.length)return;
+  await applyDrafts(idea,chosen,existing);
+  notify('手稿副本已保存。');
+}
+async function openDraft(idea,draft){
+  if(!draft.managed){
+    const imported=await yansiPaperNative('draftImportLegacy',{draftPath:draft.path});
+    await applyDrafts(idea,[imported],draft);draft=imported;
+  }
+  await yansiPaperNative('draftOpen',{id:draft.id,filename:draft.name});
+}
+function removeDraft(idea,draft){
+  showForm('删除初稿','<p class="hint">确定删除「'+esc(draft.name)+'」？'+(draft.managed?'研思内的手稿副本将删除。':'旧版手稿关联将移除。')+'外部原始文件不会被删除。</p>',async()=>{
+    await updateIdea(idea.id,item=>{item.drafts=(item.drafts??[]).filter(d=>d.id!==draft.id)});
+    await discardDraft(draft).catch(()=>notify('文件暂时无法清理，请关闭 Word 后检查保存位置。'));
+    notify('初稿已移除。');
+  },'删除初稿');
 }
 const noteColors=['yellow','mint','peach','blue'];
 function renderNotes(idea) {
@@ -602,6 +659,7 @@ function deleteCategory(idea,group) {
 function deleteIdea(idea) {
   showForm('删除磁贴','<p class="hint">永久删除「'+esc(idea.title)+'」及其研究缘起、分类、灵感笔记、文献高亮和备注，以及 '+idea.files.length+' 个文件副本？这项操作无法撤销。</p>',async()=>{
     await change(state=>{state.ideas=state.ideas.filter(item=>item.id!==idea.id);});
+    for(const draft of idea.drafts??[])await discardDraft(draft).catch(()=>{});
     current=null;
     if(page!=='wall')navigate('wall');
     notify('磁贴已删除。');
@@ -777,6 +835,9 @@ async function exportIdea(idea) {
     name:file.name, section:sections[file.section], group:file.group, note:file.note, reader:file.reader, blob:file.blob,
     path:unique(sections[file.section]+'/'+(file.section==='refs'?cleanName(file.group)+'/':''),cleanName(file.name))
   }));
+  const {readDraftFiles}=await import('./reader/backup.mjs');
+  const draftEntries=await readDraftFiles(idea.drafts??[],yansiPaperNative);
+  for(const [draft,blob] of draftEntries)files.push({name:draft.name,section:'初稿写作',blob,path:unique('初稿写作/',cleanName(draft.name))});
   const notes=idea.notes ?? [];
   const noteSummary=notes.length?'\n\n## 灵感笔记\n\n'+notes.map(note=>'- '+note.text.replace(/\r?\n/g,'\n  ')).join('\n'):'';
   const summary='# '+idea.title+'\n\n状态：'+idea.status+'\n\n## 研究缘起\n\n'+idea.origin+noteSummary+'\n\n## 文件清单\n\n'+files.map(file=>'- '+file.path+(file.note?'\n  备注：'+file.note.replace(/\r?\n/g,'\n  '):'')).join('\n');
@@ -823,7 +884,7 @@ document.addEventListener('click',async event => {
     switch(action) {
       case 'filter': statusFilter=value; render(); break;
       case 'wall-view': if(value==='tiles'||value==='list') await change(state=>{state.wallView=value;}); break;
-      case 'tab': tab=value; groupFilter=''; render(); break;
+      case 'tab': if(value==='drafts'&&idea?.status!=='进行中')break; tab=value; groupFilter=''; render(); break;
       case 'group-filter': groupFilter=value; render(); break;
       case 'map-group': groupFilter=value; render(); break;
       case 'new': ideaForm(); break;
@@ -839,6 +900,17 @@ document.addEventListener('click',async event => {
       case 'export-reading-txt': if(idea) await readingExport(idea.files,'txt',idea.title+'-阅读批注'); break;
       case 'export-reading-docx': if(idea) await readingExport(idea.files,'docx',idea.title+'-阅读批注'); break;
       case 'export-reading-xlsx': if(idea) await readingExport(idea.files,'xlsx',idea.title+'-阅读批注'); break;
+      case 'draft-add': if(idea?.status==='进行中')await chooseDraft(idea);break;
+      case 'draft-open':
+      case 'draft-relink':
+      case 'draft-remove': {
+        const draft=idea?.drafts?.find(d=>d.id===value);
+        if(!draft||idea.status!=='进行中')break;
+        if(action==='draft-open')await openDraft(idea,draft);
+        else if(action==='draft-relink')await chooseDraft(idea,draft);
+        else removeDraft(idea,draft);
+        break;
+      }
       case 'add-note': noteForm(idea); break;
       case 'edit-note': noteForm(idea,value); break;
       case 'delete-note': deleteNote(idea,value); break;
@@ -999,7 +1071,7 @@ document.addEventListener('change',event=>{ if(event.target.id==='sort') { order
 document.addEventListener('keydown',event=>{
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!$('dialog').open) {event.preventDefault(); search.focus();}
 });
-const STARTUP_NOTICE_VERSION='2.1';
+const STARTUP_NOTICE_VERSION='2.1-drafts';
 function showStartupNotice(){
   $('startup-skip').checked=data.startupNoticeDismissedVersion===STARTUP_NOTICE_VERSION;
   if(!$('startup-notice').open)$('startup-notice').showModal();

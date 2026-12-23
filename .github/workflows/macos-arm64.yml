@@ -33,7 +33,9 @@ jobs:
           assets=(YanSi-2.1.exe YanSi-2.1.exe.sha256 macos/dist/YanSi-2.1-mac-arm64.dmg macos/dist/YanSi-2.1-mac-arm64.dmg.sha256)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${assets[@]}" --clobber
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=true
             gh release edit "$tag" --title "研思 2.1 · Windows / Apple Silicon" --notes-file RELEASE-2.1.md --latest
           else
             gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "研思 2.1 · Windows / Apple Silicon" --notes-file RELEASE-2.1.md --latest
           fi
+

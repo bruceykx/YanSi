@@ -16,9 +16,10 @@ class PortablePaperTransfer{
  }
  assetPath(root,asset){
   if(asset.kind==='cover'){check(cover.test(asset.name),'封面无效。');return path.join(root,'covers',asset.name)}
+  if(asset.kind==='draft'){check(id.test(asset.id)&&validName(asset.name)&&['.docx','.doc'].includes(path.extname(asset.name).toLowerCase()),'初稿路径无效。');return path.join(root,'Drafts',asset.id,asset.name)}
   check(asset.kind==='attachment'&&id.test(asset.id)&&validName(asset.name),'论文附件路径无效。');return path.join(root,'files',asset.id,asset.name);
  }
- async snapshot(store){
+ async snapshot(store,drafts=[]){
   this.reads.clear();const assets=[],files=new Map(),covers=new Set();
   for(const p of store.papers){covers.add(path.join(store.root,'covers','manuscript-'+p.id+'.png'));
    for(const n of p.nodes){covers.add(path.join(store.root,'covers',n.nodeId+'.png'));for(const group of Object.values(n.files??{}))for(const file of group)files.set(file.id,file)}
@@ -26,6 +27,7 @@ class PortablePaperTransfer{
   const add=async(asset,source)=>{const key=crypto.randomUUID().replaceAll('-','');this.reads.set(key,source);assets.push({...asset,key,size:(await fs.stat(source)).size})};
   for(const f of files.values())await add({kind:'attachment',id:f.id,name:f.name},store.filePath(f));
   for(const source of covers)if(await exists(source))await add({kind:'cover',name:path.basename(source)},source);
+  for(const draft of drafts??[]){const a={kind:'draft',id:draft.id,name:draft.name};await add(a,this.assetPath(this.root,a))}
   return {records:structuredClone(store.papers),assets};
  }
  async read(asset,offset,count){
